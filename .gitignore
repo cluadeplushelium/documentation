@@ -1,0 +1,9 @@
+# Ignore all files by default.
+*
+
+# Keep directories traversable so Markdown files can be included below.
+!*/
+
+# Allow this policy file and Markdown files at any depth.
+!.gitignore
+!*.md

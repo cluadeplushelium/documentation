@@ -1,1 +1,165 @@
+titan replace - find and replace inside files
+
+USAGE
+  titan replace [OPTIONS] PATTERN REPLACEMENT FILE [FILES...]
+  titan replace [OPTIONS] --swap A B FILE [FILES...]
+  titan replace [OPTIONS] --smart-swap A B FILE [FILES...]
+  titan replace [OPTIONS] --map-file <FILE> FILE [FILES...]
+
+THE SAFE WAY
+  1. titan replace --dry-run OLD NEW FILE
+  2. titan replace --backup OLD NEW FILE
+  3. titan replace --undo LAST
+
+LEGEND
+  <VALUE>  needs a value
+  [!]      risky option
+
+1. TARGETS
+  --this-dir                     Target files in the current folder only
+  --recursive                    Search and edit inside subfolders too
+  --hidden                       Include hidden files and directories
+  --files-from <FILE>            Read target file paths from a list file
+  --stdin                        Read target file paths from standard input
+  --null-input                   Read input paths separated by NUL bytes
+  --depth <N>                    Limit folder recursion depth to N levels
+  --follow-symlinks [!]          Follow symbolic links to their targets
+  --skip-junctions               Skip directory junction points
+
+2. FILTERS
+  --include <GLOB>               Include only files matching glob pattern
+  --exclude <GLOB>               Skip files matching glob pattern
+  --exclude-dir <GLOB>           Skip folders matching glob pattern
+  --ext <LIST>                   Include only these file extensions
+  --exclude-ext <LIST>           Skip files with these extensions
+  --ignore-file <FILE>           Skip paths matching patterns in file
+  --use-gitignore                Skip files ignored by .gitignore rules
+  --text-only                    Process text files only; skip binaries
+  --max-size <SIZE>              Skip files larger than SIZE
+
+3. MATCHING
+  --regex                        Treat PATTERN as a regular expression
+  --fixed                        Treat PATTERN as literal plain text
+  --ignore-case, --ignore        Match regardless of letter case
+  --word                         Match whole words only
+  --multiline                    Let ^ and $ match start/end of each line
+  --case-sensitive               Require exact upper/lower case match
+  --smart-case                   Ignore case if PATTERN is all lowercase
+  --dotall                       Let regex dot (.) match newlines
+  --whole-line                   Match only entire lines
+  --between <A> <B>              Replace only text between markers A and B
+
+4. LIMITS AND SCOPE
+  --lines, --line-range <S:E>    Restrict changes to lines S through E
+  --max-replacements <N>         Allow at most N replacements per file
+  --max-total <N>                Stop after N total replacements overall
+  --max-files <N>                Stop after modifying at most N files
+  --first-only                   Replace only the first match per file
+  --last-only                    Replace only the last match per file
+  --skip-lines-matching <REGEX>  Ignore lines matching this regex
+  --only-lines-matching <REGEX>  Edit only lines matching this regex
+
+5. SWAP
+  --swap A B                     Swap A and B together in one pass
+  --smart-swap A B               Swap A and B, preserving original case
+
+6. PATTERN AND REPLACEMENT
+  --upper                        Convert replacement text to UPPER CASE
+  --lower                        Convert replacement text to lower case
+  --title                        Convert replacement text to Title Case
+  --preserve                     Match the letter case of each match
+  --expand-escapes               Interpret \n and \t escapes in replacement
+  --raw-replacement              Insert replacement literally (no escapes)
+  --pattern-file <FILE>          Read search pattern verbatim from file
+  --replacement-file <FILE>      Read replacement text verbatim from file
+  --delete                       Delete matches (replace with empty text)
+  --counter <START>              Number replacements starting from START
+  --counter-format <FMT>         Set counter width and prefix format
+
+7. BATCH
+  --map-file <FILE>              Load PATTERN<TAB>REPLACEMENT pairs from file
+  --map-csv <FILE>               Load find/replace pairs from CSV file
+  --map-json <FILE>              Load find/replace pairs from JSON file
+  --map-delimiter <CHAR>         Set field delimiter for map file
+  --map-regex                    Treat map patterns as regular expressions
+  --map-ignore-case              Match map patterns ignoring letter case
+  --map-order <MODE>             Apply pairs as listed or longest first
+  --map-reverse                  Reverse map pairs (replace value with key)
+  --map-validate                 Validate map file syntax without editing
+  --multi <A> <B>                Pass multiple find/replace pairs inline
+
+8. SAFETY
+  --dry-run                      Preview diff without modifying any files
+  --in-place [!]                 Modify original files directly in place
+  --backup                       Create backup without overwriting existing
+  --backup-ext <EXT>             Edit in place; save backup with .EXT
+  --backup-dir <DIR>             Store backup files inside folder DIR
+  --output-dir <DIR>             Write modified files into folder DIR
+  --output-suffix <TEXT>         Save edited copies beside originals + TEXT
+  --journal <FILE>               Log every change to an undo journal file
+  --undo <ID>                    Restore files to before run ID (or LAST)
+  --undo-list                    List recorded runs available to undo
+  --confirm                      Ask for confirmation before each file
+  --yes [!]                      Approve all confirmations automatically
+  --atomic                       Write temp file first to prevent partial writes
+  --verify                       Re-read files after writing to verify them
+  --checksum                     Compare file hashes before and after edits
+  --abort-on-error               Stop immediately at the first file failure
+  --keep-going                   Skip failed files and continue running
+  --max-changed <N>              Abort if more than N files would change
+  --require-match                Exit with error if nothing matched
+  --expect <N>                   Exit with error unless exactly N matches
+
+9. FILE HANDLING
+  --encoding <NAME>              Decode input files using encoding NAME
+  --detect-encoding              Auto-detect each file's encoding
+  --keep-eol                     Preserve original line endings
+  --keep-time                    Preserve original modified timestamp
+  --keep-bom                     Preserve original byte order mark (BOM)
+  --stream                       Stream file instead of loading all in memory
+
+10. SHOWING RESULTS
+  --quiet                        Suppress output; return exit code only
+  --verbose                      Print detailed log of every change
+  --count-only, --count          Print only the total match count
+  --list-files                   Print only paths of changed files
+  --diff                         Print unified diff of changes
+  --diff-context <N>             Include N context lines around each diff
+  --show-line-numbers            Prefix output lines with line numbers
+  --color <MODE>                 Color mode: auto, always, or never
+  --no-color                     Disable ANSI colors in output
+  --full-paths                   Print full absolute file paths
+  --relative-paths               Print paths relative to current folder
+  --stats                        Append summary totals at end of output
+  --limit-output <N>             Print only the first N lines of output
+  --report <FILE>                Write a full change report to FILE
+  --summary-only                 Show summary totals only; hide file lines
+
+11. SCRIPTS AND AGENTS
+  --json                         Output results as machine-readable JSON
+  --ndjson                       Output one JSON object per line
+  --null                         Separate output paths with NUL bytes
+  --output <FILE>                Write command output to FILE
+  --schema                       Print the JSON output schema
+  --plan                         Output planned changes as a JSON plan
+  --apply-plan <FILE>            Execute changes from a saved plan file
+  --exit-on-change               Return exit code 1 if any file changed
+  --no-interactive               Never prompt; skip or fail automatically
+
+12. SPEED AND LIMITS
+  --threads <N>                  Number of parallel worker threads
+  --timeout <SEC>                Stop entire run after SEC seconds
+  --file-timeout <SEC>           Skip a file after SEC seconds
+  --prefilter                    Run quick scan to skip non-matching files
+
+13. HELP
+  --help                         Show this help menu
+  --guide                        Show the full usage guide
+  --examples                     Show practical usage examples
+  --completion <SHELL>           Print shell completion script for SHELL
+  --version                      Show version information
+
+EXIT CODES
+  0 success   1 runtime error   2 invalid arguments
+
 

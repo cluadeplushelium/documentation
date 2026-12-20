@@ -1,0 +1,162 @@
+TITAN TABLE 2.0.4
+
+Usage: titan_table.exe [OPTIONS] "SELECT ..." FILE [FILE ...]
+       titan_table.exe --preview 5 FILE
+       producer | titan_table.exe [OPTIONS]
+       titan_table.exe --guide
+
+Piped data is detected and displayed automatically.
+
+PROGRAM
+  --help                          Show command syntax and options.
+  --version                       Print the program version.
+  --examples                      Print command examples.
+  --guide                         Show help and configuration instructions.
+  --completion powershell         Print a PowerShell completion script.
+  --config <FILE>                 Read UTF-8 key=value settings from an INI file.
+  --print-config                  Show effective settings as JSON.
+  --info                          Show the tool name and build version.
+
+QUERY
+  --query <SQL>                   Supply one read-only query instead of positional SQL.
+  --query-file <FILE>             Read one UTF-8 query, with or without a BOM.
+  --param <NAME=JSON>             Bind a scalar to :NAME without SQL text substitution.
+                                  Repeatable. Reject duplicate, unused or missing names.
+  --preview <N>                   Show the first N logical records after input parsing.
+  --schema                        List field order, names, types and nullability.
+  --profile                       Report counts, missing values, distinct values and ranges per
+                                  column. Include mean for numeric columns.
+  --validate                      Scan every record against input and schema rules.
+  --explain                       Show sources, projected columns, filters, grouping, sorts and
+                                  buffering needs without executing the query.
+  --analyze                       Execute the query and report actual operator metrics to stderr,
+                                  including rows, elapsed time and spill bytes.
+  --limit <N>                     Maximum final result rows. Zero keeps the schema only.
+  --offset <N>                    Skip N final rows before applying the limit.
+  --count-only                    Return one integer for the number of selected rows after offset
+                                  and limit. Retain the chosen output format.
+
+INPUT
+  --format <FMT>                  auto (default), csv, tsv or jsonl. Detect files by extension and
+                                  stdin by content.
+  --delimiter <CH>                One field separator. Accept a literal character or \t. CSV
+                                  defaults to comma and TSV to a tab.
+  --stdin                         Read standard input. Pipes are detected automatically. A lone -
+                                  also selects stdin.
+  --from-list <FILE>              Read UTF-8 file paths, one per line. Resolve relative paths from
+                                  the list folder. Ignore blank lines.
+  --recursive                     Include subfolders of directory inputs.
+  --include <GLOB>                Keep matching filenames in directory scans. Repeatable.
+  --exclude <GLOB>                Exclude matching filenames. Repeatable. Exclusions win.
+  --encoding <NAME>               auto, utf8, utf16le or utf16be. Auto detects BOMs, then assumes
+                                  UTF-8. Reject malformed sequences.
+  --header <MODE>                 first (default) or none. Without headers generate column names
+                                  c1, c2, ... in source order.
+  --column-names <LIST>           Assign explicit names instead of generated names when using
+                                  --header none. Require exactly one per field.
+  --quote <CH>                    Quote character for delimited input. Default is ".
+  --escape <MODE>                 double (default), backslash or none inside quotes.
+  --skip-rows <N>                 Skip N complete logical records per file before header handling.
+                                  Never split a quoted multiline record.
+  --comment <CH>                  Ignore records beginning with CH outside quoted data.
+  --trim <MODE>                   none (default), unquoted or all. Trim outer spaces and tabs
+                                  only. Preserve embedded whitespace.
+  --skip-empty                    Ignore entirely blank records, not empty fields.
+  --null-value <TEXT>             Map this unquoted input token to NULL. Repeatable.
+  --source-column <NAME>          Add the full source path or <stdin> to each row.
+  --row-column <NAME>             Add the one-based data record number within each file.
+
+DATA QUALITY
+  --type <COLUMN=TYPE>            Override one inferred type. Repeatable by column.
+  --all-text                      Treat non-null input fields as text, preserving leading zeros in
+                                  codes, identifiers and postal codes.
+  --infer-rows <N>                Inspect up to N data rows per file for type inference. Default
+                                  1000. Zero requests a complete inference pass.
+  --schema-file <FILE>            Read a UTF-8 JSON schema with ordered field definitions.
+  --merge-schema <MODE>           strict (default), name or union. Strict requires the same
+                                  ordered fields. Name allows different order. Union appends new
+                                  fields and fills missing ones with NULL.
+  --extract <NAME=POINTER>        Select a JSONL field using JSON Pointer. Repeatable. Use
+                                  /customer/city for a nested object property.
+  --date-format <PATTERN>         Input date pattern. Default %Y-%m-%d. Support %Y, %m, %d, %H, %M
+                                  and %S with literal separators.
+  --decimal-separator <CH>        Input decimal point, dot (default) or comma. Numeric conversion
+                                  occurs after field splitting.
+  --on-error <MODE>               stop (default), skip-record or null-field.
+  --max-errors <N>                Abort after N recoverable errors. Default 100.
+  --rejects <FILE>                Write UTF-8 NDJSON diagnostics with file, record, line, column,
+                                  code and message. Exclude raw data.
+  --unique-key <LIST>             Validate uniqueness of a single or composite key. Use with
+                                  --validate. NULL key parts fail validation.
+  --require <LIST>                Require non-null values in the named columns.
+
+SQL
+  --source <NAME=FILE>            Bind an additional named input for a join. Repeatable. Reserve
+                                  data for primary operands. Require unique names.
+  --case-sensitive                Compare text using case-sensitive ordinal order (default).
+  --ignore-case                   Apply Unicode case folding to text comparisons, grouping,
+                                  DISTINCT and joins. Preserve original spelling.
+  --null-order <ORDER>            first or last (default). SQL column rules override it.
+  --percentile-method <MODE>      linear (default) or nearest-rank for quantiles.
+
+DISPLAY
+  --layout <MODE>                 auto (default), table, records or compact.
+  --width <N>                     Target display width in terminal cells, minimum 24. Auto uses
+                                  the console width or 100 when redirected.
+  --style <NAME>                  light (default), grid, plain or ascii.
+  --title <TEXT>                  Replace the default report title with a short caption.
+  --row-numbers                   Number rows in result order. Enabled by default.
+  --no-row-numbers                Hide the index without changing query values.
+  --show-types                    Display a separate type row or type labels in records.
+  --repeat-header <N>             Repeat headings every N logical rows in table layouts.
+  --column-width <COL=N>          Set a preferred width for one column. Repeatable.
+  --max-cell-width <N>            Limit the line width of a cell. Wrap by default.
+  --wrap                          Continue long cells on aligned lines without loss.
+  --truncate <N>                  Explicitly shorten values to N cells including a visible
+                                  ellipsis. Report the number of shortened values.
+  --align <COL=SIDE>              Override alignment per column. Repeatable. Choose left, right,
+                                  center or decimal. Decimal requires numeric data.
+  --precision <N>                 Fraction digits for decimal and floating display, 0..38.
+  --group-digits                  Group integer digits in threes with a comma.
+  --number-format <MODE>          auto, fixed or scientific. Never change stored values.
+  --date-display <PATTERN>        Format typed dates for display using date-format tokens.
+  --null-display <TEXT>           NULL marker. Default <NULL>.
+  --empty-display <TEXT>          Empty text marker. Default <empty>.
+  --color <MODE>                  auto (default), always or never. Respect NO_COLOR in auto.
+  --no-color                      Equivalent to --color never.
+  --highlight <COL:TEST>          Emphasize a numeric comparison or missing value. Repeatable.
+                                  Examples "amount:>=1000", "city:null".
+  --summary                       Show result counts and data quality notes (default).
+  --no-summary                    Omit the footer except essential warnings on stderr.
+  --stats                         Send scan, timing and memory statistics to stderr.
+  --quiet                         Suppress decorative titles, summary and progress.
+  --verbose                       Include source, inferred types and plan details on stderr.
+  --no-header                     Suppress column headings in a table, CSV or TSV.
+
+EXPORT
+  --csv                           Emit CSV records with a header and CRLF endings.
+  --tsv                           Emit tab-separated records with a header.
+  --json                          Emit a uniform JSON envelope or JSON tool information.
+  --ndjson                        Emit one JSON object per result row, in column order.
+  --markdown                      Emit a Markdown table with escaped pipes and line breaks.
+  --output <FILE>                 Write to a new file instead of stdout.
+  --overwrite                     Explicitly allow atomic replacement of an output file.
+  --output-delimiter <CH>         Override the CSV output separator independently of input.
+  --output-null <TEXT>            Set the CSV/TSV NULL token. Default is an unquoted empty field.
+                                  Quote empty text and literal token values.
+  --bom                           Add a UTF-8 BOM to a CSV or TSV file.
+  --excel-safe                    Prefix spreadsheet formula-like text with an apostrophe in
+                                  CSV/TSV. Leave typed numbers unchanged. Opt-in.
+  --dry-run                       Check arguments, source access, schema and destinations. Show
+                                  the plan without writing files or executing SQL.
+
+RESOURCES
+  --threads <N>                   Worker limit. Default auto. N must be positive.
+  --memory-limit <SIZE>           Bound working buffers, group state and sort runs.
+  --spill-dir <DIR>               Allow temporary partition and sort files in this folder.
+  --max-spill <SIZE>              Cap total scratch space. Requires --spill-dir.
+  --max-row-size <SIZE>           Reject oversized logical records before unbounded growth.
+  --max-columns <N>               Bound the parsed field count per record.
+  --timeout <SECONDS>             Stop after a positive wall-clock deadline.
+  --progress                      Show progress on interactive stderr, never in data.
+  --max-output <SIZE>             Bound serialized bytes. Stop before an incomplete record.

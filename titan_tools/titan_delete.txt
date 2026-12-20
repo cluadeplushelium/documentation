@@ -1,0 +1,130 @@
+TITAN DELETE - High-Speed Native Windows Deletion & Deduplication Engine
+
+Usage:
+  titan_delete [options] [--] [file...]
+
+TARGETS & MODES:
+  --target <file>              Delete a specific file (repeatable)
+  --folder <folder>            Delete a folder and all its contents (repeatable)
+  --files <pattern>            Delete files matching wildcard pattern (repeatable)
+  --duplicates                 Find and remove duplicate files (recursive by default)
+  --empty-folders              Remove empty folders under --path (bottom-up)
+  --                           End option parsing; remaining args are file targets
+
+INPUT SOURCES:
+  --from-list <file>           Read target paths from a delimited list file (repeatable)
+  --from-csv <file>            Read target paths from a CSV file (RFC-4180, repeatable)
+  --from-json <file>           Read target paths from a JSON array/object (repeatable)
+  --stdin                      Read target paths from standard input
+  --list-sep <char>            Custom separator character for --from-list / --stdin
+  --exclude-from <file>        Load exclude wildcard patterns from file (repeatable)
+
+DEDUPLICATION (--duplicates):
+  --keep <policy>              Keep policy: shortest, longest, oldest, newest, first, last
+  --keep-dir <folder>          Always prioritize keeping copies inside <folder>
+  --keep-pattern <glob>        Prioritize keeping files matching wildcard <glob>
+  --keep-count <N>             Number of copies to keep per duplicate group (default: 1)
+  --dup-by <mode>              Match mode: hash (default), name, size, name-size
+  --hash <algo>                Hash algorithm: sha256 (default), sha1, md5
+  --min-dup-size <size>        Minimum file size to consider for deduplication
+  --against <folder>           Compare against reference folder (never deleted)
+  --byte-compare               Verify duplicates with full byte-by-byte comparison
+  --quarantine <folder>        Move targets/duplicates to <folder> instead of deleting
+
+SCOPE & SMART FILTERS:
+  --path <folder>              Base folder for sweeps, deduplication, or relative lists
+  --recursive                  Include subdirectories
+  --max-depth <N>              Maximum traversal depth (1 = base folder only)
+  --min-depth <N>              Minimum traversal depth to match
+  --ext <p1,p2,...>            Comma-separated extensions or wildcards
+  --exclude-ext <e1,e2,...>    Exclude files matching these extensions
+  --image-files                Match images (jpg, png, gif, webp, heic, raw, etc.)
+  --video-files                Match videos (mp4, mkv, mov, avi, webm, etc.)
+  --audio-files                Match audio (mp3, wav, flac, aac, ogg, etc.)
+  --doc-files                  Match documents (pdf, doc, docx, xlsx, pptx, etc.)
+  --archive-files              Match archives (zip, tar, gz, 7z, rar, zst, etc.)
+  --text-files                 Match text files (txt, md, rst, log, csv, etc.)
+  --dev-files                  Match source/config files (cpp, py, js, ts, json, etc.)
+  --contents-only              Delete contents inside --folder, keep the folder itself
+  --exclude <pattern>          Exclude file or folder names matching wildcard (repeatable)
+  --exclude-dir <pattern>      Exclude directories matching wildcard (repeatable)
+  --hidden                     Include hidden and system-attributed files
+  --case-sensitive             Case-sensitive wildcard, extension, and regex matching
+  --older-than <time>          Modified older than duration (e.g. 30s, 15m, 24h, 7d, 2w)
+  --newer-than <time>          Modified newer than duration
+  --min-size <size>            Minimum file size (e.g. 100B, 10KB, 5MB, 1GB)
+  --max-size <size>            Maximum file size
+  --regex <pattern>            Match filenames against ECMAScript regular expression
+  --empty                      Match only 0-byte empty files
+  --broken-links               Match only broken symlinks/junctions
+  --attrib <flags>             Filter by Windows attributes (R,H,S,A,C,E,T,O,I,L,N; +/-)
+  --follow-symlinks            Traverse directory symlinks/junctions (with cycle guard)
+  --same-drive                 Stay on the same volume serial as --path
+  --prune                      Remove parent directories that become empty after deletion
+  --ignore-files <patterns>    Ignore matching files when detecting --empty-folders
+
+SAFETY, UNDO & QUARANTINE:
+  --force                      Clear read-only attributes before deleting/quarantining
+  --dry-run                    Preview affected items without modifying disk
+  --confirm                    Skip batch confirmation prompt
+  --yes                        Alias for --confirm
+  --interactive                Prompt per item [y/N/a/q] before deleting
+  --confirm-over <N>           Force confirmation if affected items exceed <N>
+  --limit <N>                  Cap maximum number of items processed
+  --max-total-size <size>      Abort if total planned deletion size exceeds <size>
+  --protect <pattern>          Never delete items matching wildcard (repeatable)
+  --atomic                     Stage first; roll back staging errors. Add --undo-log for recovery.
+  --undo                       Restore items recorded in --undo-log <file>
+  --undo-log <file>            Record undoable moves/deletes to <file> (or restore from it)
+  --list-quarantine            List items currently stored in --quarantine <folder>
+  --restore <item|all>         Restore a specific item or 'all' from --quarantine
+  --quarantine-ttl <time>      Age threshold for --purge-quarantine (e.g. 30d)
+  --purge-quarantine           Permanently purge expired/all items in --quarantine
+  --lock                       Acquire exclusive process lock file during execution
+
+DELETE METHODS:
+  --recycle                    Move targets to the Windows Recycle Bin
+  --secure                     Overwrite file bytes before deleting
+  --passes <1-10>              Number of secure overwrite passes (default: 3)
+  --secure-method <method>     Wipe pattern: random (default), zero, dod
+  --permanent                  Explicitly enforce permanent deletion
+
+LOCKED FILES, WINDOWS & EXECUTION:
+  --skip-locked                Skip files locked by another process instead of failing
+  --on-reboot                  Schedule locked files for deletion on next Windows reboot
+  --retry <N>                  Extra retry attempts on transient sharing/lock errors
+  --timeout <sec>              Abort cleanly if operation exceeds <sec> seconds
+  --long-paths                 Enable extended \\?\ long-path support (>260 chars)
+  --parallel <N>               Delete/quarantine files across <N> worker threads (1-64)
+  --fail-fast                  Stop immediately on the first error
+
+OUTPUT & REPORTING:
+  --summary                    Print a structured operation summary table
+  --verbose                    Print every affected or skipped path
+  --quiet                      Suppress normal console output
+  --json                       Emit structured JSON output
+  --ndjson                     One JSON object per record
+  --csv                        Comma-separated records
+  --tsv                        Tab-separated records
+  --markdown                   Markdown results table
+  --no-header                  Omit table headings and separator
+  --output <file>              Write report file (.json, .csv, .md, or .txt)
+  --log <file>                 Append structured execution logs to <file>
+  --sort <name|size|date>      Sort planned files before execution/display
+  --print-paths                Print planned/affected paths one per line
+  --null                       Print planned/affected paths NUL-delimited
+  --progress                   Show live progress counter on stderr
+  --no-color                   Disable colored console output
+
+CONFIG & HELP:
+  --config <file>              Load options from JSON or key=value config file
+  --print-config               Print active effective configuration
+  --profile <name>             Load named preset profile from config
+  --save-profile <name>        Save current CLI options as a named profile
+  --version                    Show executable version
+  --help                       Show this help message
+  --guide                      Show complete power-user and AI-agent guide
+  --examples                   Print real-world command examples
+  --completion <shell>         Print shell completion script (powershell)
+
+Exit codes: 0 success, 1 partial/item failure, 2 invalid arguments, 3 aborted/timeout.

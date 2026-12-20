@@ -1,0 +1,113 @@
+TITAN FINGERPRINT 2.0.4
+Identify files by content, not by name.
+
+USAGE
+  titan_fingerprint [OPTIONS] <TARGET...>
+
+QUICK EXAMPLES
+  titan_fingerprint --this-dir .
+  titan_fingerprint movie.iso
+  titan_fingerprint --hash-text "hello" --algo sha512
+  titan_fingerprint --expect-clipboard movie.iso
+  titan_fingerprint --ignore-tags --find-same song.mp3 E:\Music
+  titan_fingerprint --text --find-same notes.txt E:\Text-files
+  titan_fingerprint --blocks 64MB --first-difference copy.iso original.iso
+  titan_fingerprint --tree-hash E:\Photos
+  titan_fingerprint --snapshot before.json --recursive E:\Photos
+  titan_fingerprint --since before.json --detect-renames --recursive E:\Photos
+  titan_fingerprint --recursive --to-ndjson --sort name E:\Photos
+
+LEGEND
+  <VALUE>  needs a value        [!]  risky option
+
+1. WHAT TO FINGERPRINT
+  --read <FILE>               Show the hashes stored in a snapshot or checksum file. Checks nothing.
+  --this-dir <DIR>            Fingerprint every file in this folder, without subfolders.
+  --recursive                 Include subfolders.
+  --ext <E1,E2,...>           Only these extensions, e.g. "mp3,flac".
+  --exclude <P1,P2,...>       Skip names matching these patterns.
+  --from-list <FILE>          Fingerprint the paths listed in a text file, one per line.
+  --stdin                     Fingerprint data piped from another command.
+  --hash-text <TEXT>          Fingerprint a text string instead of a file.
+
+2. KINDS OF FINGERPRINT
+  --algo <NAME>               Choose the hash: sha256 (default), sha512, sha1, md5, blake3, crc32.
+  --hmac-key <KEY>            Make a keyed hash (HMAC) that only the key holder can reproduce.
+  --encoding <STYLE>          Show the hash as hex (default), base64 or base32.
+  --sri                       Output web integrity values such as sha384-...
+  --ignore-tags               Hash only the media data, so changed tags keep the same hash.
+  --text                      Ignore line endings, BOM and trailing spaces, so equal texts match.
+  --text-ignore-case          With --text, also ignore upper and lower case.
+  --fuzzy                     Make a similarity hash that changes little when a file changes little.
+  --image-hash                Make a similarity hash for pictures, even if resized or converted.
+  --tree-hash                 Make one fingerprint for a whole folder from its files' content.
+
+3. BLOCKS
+  --blocks <SIZE>             Hash each block of this size separately (e.g. 64MB).
+  --first-difference          Compare two files and show the first block and byte that differ.
+  --block-report              List which blocks match and which differ between two files.
+
+4. FIND BY FINGERPRINT
+  --find-hash <HASH>          Search the target folder for a file with this hash.
+  --find-same <FILE>          Search the target folder for files identical to this one.
+  --find-similar <FILE>       Search for files similar to this one (needs --fuzzy or --image-hash).
+  --threshold <PERCENT>       Minimum similarity for similar results (default: 85).
+  --group-same                List identical files together.
+  --group-similar             List similar files together (needs --fuzzy or --image-hash).
+  --wasted-space              Show how much space identical files waste.
+
+5. CHECK AND COMPARE
+  --expect <HASH>             Check a file against a known hash. The algorithm is detected from its length.
+  --expect-clipboard          Take the known hash from the clipboard.
+  --verify <FILE>             Check files against a snapshot or a checksum file such as SHA256SUMS.
+  --compare                   Compare two files or two folders by content.
+  --compare-hash <A> <B>      Compare two hashes safely, ignoring letter case.
+  --identify-hash <HASH>      Tell which algorithm a hash belongs to.
+
+6. STAMPS
+  --stamp                     Save each file's hash inside the file system. Content is not changed (NTFS only).
+  --check-stamp               Check each file against its saved stamp.
+  --show-stamp                Show the stamp saved on each file.
+  --remove-stamp [!]          Delete the saved stamps.
+
+7. SNAPSHOTS
+  --snapshot <FILE>           Save the fingerprints of the target to a file for later.
+  --since <FILE>              Show what was added, removed or modified since a snapshot.
+  --detect-renames            With --since, recognize moved and renamed files by content.
+  --refresh <FILE>            Update a snapshot and rehash only the files that changed.
+ 
+8. SAFETY
+  --dry-run                   Show which files would be processed. Reads and changes nothing.
+  --check-locks               Skip files that are open in another program.
+  --strict                    Treat unreadable files and warnings as errors.
+  --force [!]                 Overwrite an existing snapshot without asking.
+
+9. SHOWING RESULTS
+  --with-size                 Include the file size in the output.
+  --relative                  Show paths relative to the target folder.
+  --sort <FIELD>              Order files by: name, size, mtime.
+  --copy                      Copy the result to the clipboard.
+  --progress                  Show progress for large files.
+  --summary                   Print a short summary at the end.
+  --quiet                     Show errors only.
+  --to-json                   Output one JSON result.
+  --to-ndjson                 Output one JSON object per line.
+  --to-csv                    Output results as CSV.
+  --null                      Separate paths with NUL bytes for safe piping.
+  --report <FILE>             Write the report to a file instead of the screen.
+
+10. HELP AND CONFIG
+  --help                      Show this menu.
+  --guide                     Show the complete guide for power users and AI agents.
+  --examples                  Show more ready-to-use examples.
+  --list-algos                List the supported algorithms.
+  --self-test                 Check the tool against known hash values.
+  --version                   Show the version and exit.
+
+EXIT CODES
+  0  success, or everything matches
+  1  runtime error
+  2  invalid arguments
+  3  mismatch, changes found or nothing similar found
+64 hex digits may mean SHA-256 or BLAKE3. Specify --algo to disambiguate.
+SHA-384 also supported. Preview enumerates names without hashing or writing.

@@ -1,0 +1,159 @@
+TITAN FIND - Recursive Filesystem Hunter, Content Filter & Safe Action Engine
+=============================================================================
+
+FIND searches directory trees by name, path, regex, fuzzy score, content,
+size, date, reference file, hash, or Windows metadata, with optional safe
+actions (--exec, --delete) protected by --dry-run and --confirm.
+
+USAGE:
+  titan find [DIR...] [OPTIONS] [--] [DIR...]
+  Double-dash options only. Use -- to end options; everything after it is a folder.
+  Default target: current directory (.).
+
+THE SAFE WAY (3 steps):
+  1. Count/Preview   Run with --count-only or --summary first (and --dry-run before actions).
+  2. Refine          Narrow with --ext, --exclude-dir, --min-size, --contains, or --binary/--no-binary.
+  3. Act or Export   Run --json/--csv/--export-md, or confirm destructive actions with --confirm.
+
+QUICK EXAMPLES:
+  titan find .\src --ext cpp,hpp --sort size --reverse --human
+  titan find .\src --contains "FindEngine" --not-contains "TODO" --dev-files
+  titan find .\src --fuzzy fndwlk --sort score --limit 5
+  titan find .\work --same-hash-as sample.bin --hash --hash-algo sha256
+  titan find .\work --broken-links --long-paths --invalid-names --json
+  titan find .\tmp --ext log,tmp --delete --dry-run
+  titan find .\tmp --ext log,tmp --delete --confirm
+  titan find .\project --respect-gitignore --exclude-dir ".git,build" --export-md
+
+LEGEND:
+  <VALUE>   A value you must provide.
+  [!]       Risky or destructive option: preview with --dry-run first.
+
+1. MATCHING & PATTERN FILTERS
+  --name <PATTERN>          Match filename glob (supports {a,b}, repeatable)
+  --path <PATTERN>          Match relative/full path glob (repeatable)
+  --stem <PATTERN>          Match filename without extension glob
+  --regex <PATTERN>         Match filename using linear-time NFA regex (ReDoS-safe)
+  --path-regex <PATTERN>    Match relative/full path using linear-time NFA regex
+  --fuzzy <QUERY>           Fuzzy filename match ranked automatically by relevance score
+  --case-sensitive          Enable case-sensitive name, path, and content matching
+  --invert-match            Return entries that do NOT match name/path/regex/fuzzy
+
+2. CONTENT & BINARY FILTERS
+  --contains <TEXT>         Match text files containing literal text (skips binaries)
+  --contains-regex <PAT>    Match text files whose content matches linear-time NFA regex
+  --not-contains <TEXT>     Match text files NOT containing literal text
+  --max-content-size <SIZE> Max file size scanned for content (default: 16MB)
+  --binary                  Match binary files only (NUL-byte probe, UTF-16 BOM aware)
+  --no-binary               Skip binary files (NUL-byte probe, UTF-16 BOM aware)
+
+3. SCOPE, TRAVERSAL & EARLY-STOP
+  --files-only              Match files only
+  --folders                 Match directories/folders only
+  --empty-folders           Match empty directories only
+  --max-depth <N>           Maximum recursion depth
+  --min-depth <N>           Skip entries shallower than N levels
+  --exclude <P1,P2,...>     Skip matching files or directories
+  --exclude-dir <D1,D2,...> Skip and prune matching directories
+  --respect-gitignore       Honor .gitignore rules in each scanned folder
+  --hidden                  Include hidden, dot, and system files and folders
+  --follow-symlinks    [!]  Traverse into symlinks and junctions (with cycle guard)
+  --one-file-system         Do not cross mount points or volume junctions
+  --max-results <N>         Stop scanning immediately after N matches
+
+4. EXTENSIONS & SMART CATEGORIES
+  --ext <E1,E2,...>         Include only these comma-separated extensions
+  --exclude-ext <E1,E2,...> Exclude these comma-separated extensions
+  --text-files              Plain text and log files
+  --doc-files               Office and document files
+  --image-files             Raster and vector image files
+  --audio-files             Audio files
+  --video-files             Video files
+  --dev-files               Source code and header files
+  --config-files            Structured configuration files
+  --archive-files           Compressed archives and containers
+  --executable-files        Programs and binary libraries
+  --font-files              Font files
+  --database-files          Local database files
+
+5. SIZE, TIME, REFERENCE & WINDOWS INTELLIGENCE
+  --empty                   Match 0-byte files and empty directories
+  --min-size <SIZE>         Minimum file size (B, KB, MB, GB, TB)
+  --max-size <SIZE>         Maximum file size (B, KB, MB, GB, TB)
+  --newer-than <DUR>        Modified within the last period (e.g. 30s, 10m, 12h, 7d)
+  --older-than <DUR>        Unchanged for more than the specified period
+  --modified-after <DATE>   Modified on or after ISO date (YYYY-MM-DD)
+  --modified-before <DATE>  Modified on or before ISO date (YYYY-MM-DD)
+  --created-after <DATE>    Created on or after ISO date (YYYY-MM-DD)
+  --created-before <DATE>   Created on or before ISO date (YYYY-MM-DD)
+  --newer-than-file <PATH>  Modified after reference file mtime
+  --older-than-file <PATH>  Modified before reference file mtime
+  --same-size-as <PATH>     Exact byte-size match with reference file
+  --same-hash-as <PATH>     Exact content hash match with reference file
+  --hash                    Compute and display cryptographic file hashes
+  --hash-algo <ALGO>        Hash algorithm: md5, sha1, sha256 (default), sha512, blake3
+  --readonly                Match read-only entries only
+  --system-files            Match entries with the Windows System attribute only
+  --reparse-points          Match symbolic links and NTFS junctions only
+  --broken-links            Match dangling or broken symlinks and junctions only
+  --long-paths              Match entries approaching (240+) or exceeding (260+) chars
+  --invalid-names           Match entries with reserved or illegal Windows filenames
+  --ads                     Match entries containing NTFS Alternate Data Streams
+  --owner-filter <NAME>     Filter entries by Windows owner account name
+
+6. SAFE ACTIONS & BATCH EXECUTION
+  --exec <CMD>         [!]  Run command per match ({}, {name}, {stem}, {ext}, {dir})
+  --exec-batch <CMD>   [!]  Run command once with batched {} match paths
+  --delete             [!]  Delete matched entries (requires --confirm or --dry-run)
+  --confirm                 Explicitly confirm destructive --delete execution
+  --dry-run                 Pure preview: executes zero commands and writes zero files
+  --fail-fast               Stop --exec immediately on first non-zero exit code
+
+7. DISPLAY, SORTING & PAGINATION
+  --names                   Print clean basenames only
+  --full-paths              Print full resolved paths
+  --relative                Print paths relative to target DIR
+  --count-only, --count     Print only the total number of matched entries
+  --total-size              Print only the total byte size of matched files
+  --summary                 Print summary footer (matched, files, folders, size, elapsed)
+  --sort <FIELD>            Sort by: name, path, size, mtime, ctime, ext, depth, score
+  --reverse                 Reverse sort order
+  --limit <N>               Return at most N entries after sorting
+  --offset <N>              Skip the first N entries after sorting (pagination)
+  --human-readable, --human Format sizes in KB, MB, GB
+  --time-format <FMT>       Timestamp style: iso (default), local, epoch
+
+8. EXPORT & REPORTING
+  --json                    Structured JSON output
+  --ndjson                  Newline-delimited JSON stream
+  --csv                     RFC 4180 CSV table
+  --tsv                     Tab-separated values table
+  --markdown                GitHub-flavored Markdown table
+  --columns <C1,C2,...>     Custom columns (name,path,size,mtime,ctime,ext,type,depth,attrs,hash,owner,score)
+  --no-header               Omit header row in CSV, TSV, and Markdown
+  --null                    NUL-separated paths for safe piping (xargs -0)
+  --output <PATH>           Write primary output atomically to a file
+  --export-txt              Also export find_report_<dir>_HH-MM-SS_DD_MM_YYYY.txt
+  --export-md               Also export find_report_<dir>_HH-MM-SS_DD_MM_YYYY.md
+
+9. ERGONOMICS, CONFIGURATION & HELP
+  --no-color                Disable ANSI colors
+  --quiet                   Suppress non-essential messages
+  --verbose                 Print traversal diagnostics and warnings
+  --strict                  Fail immediately on the first unreadable folder or access error
+  --config <PATH>           Load default options from a key=value file (UTF-8 BOM safe)
+  --print-config            Print active effective configuration and exit
+  --completion <SHELL>      Generate shell completion script (powershell, bash, zsh)
+  --help                    Show this help screen
+  --guide                   Show complete guide for power users and AI agents
+  --examples                Show practical command examples
+
+EXIT CODES:
+  0  Scan/query completed cleanly, pure --dry-run succeeded, or all actions succeeded
+  1  Runtime, missing target, --strict access error, or action execution failure
+  2  Invalid CLI arguments, unknown option/column, invalid config, or unconfirmed --delete
+
+RECOMMENDED AGENT WORKFLOW:
+  1. Run with --count-only or --summary to verify match volume
+  2. Preview any --delete or --exec with --dry-run --json first
+  3. Execute with --json (or --null for safe piping) and check the exit code

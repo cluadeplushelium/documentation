@@ -1,0 +1,33 @@
+TITAN FILE 2.0.4
+
+Usage: titan_file --file-report [OPTIONS] [--] <PATH>...
+       titan_file --help | --version | --examples | --guide
+
+Directories include direct files only. Links are not followed.
+Text diagnostics require at most 10 MiB per file; SHA-256 is streamed.
+A report accepts at most 10,000 selected files.
+A partial or unreadable report exits 1. Invalid arguments exit 2.
+
+  --file-report               Full file report: metadata, text metrics, whitespace, duplicates, findings.
+  --ndjson                    Write one JSON object per file.
+  --csv                       Write RFC 4180 CSV.
+  --tsv                       Write tab-separated values.
+  --markdown                  Write a Markdown report.
+  --html                      Write a self-contained HTML report.
+  --mermaid                   Write a Mermaid diagram of selected files.
+  --dot                       Write a Graphviz DOT diagram of selected files.
+  --no-header                 Omit CSV or TSV header row.
+  --output report.txt         Write the primary report atomically.
+  --export-txt                Export a timestamped text report.
+  --export-md                 Export a timestamped Markdown report.
+  --report-dir reports        Directory for exported reports.
+  --schema                    Print the JSON result schema.
+  --help                      Show command syntax and options.
+  --version                   Print the program version.
+  --examples                  Print command examples.
+  --guide                     Show help and configuration instructions.
+  --completion powershell     Print a PowerShell completion script.
+  --config FILE               Read UTF-8 key=value settings.
+  --print-config              Show effective settings as JSON.
+  --json                      Use JSON for file reports or tool information.
+  --info                      Show the tool name and build version.

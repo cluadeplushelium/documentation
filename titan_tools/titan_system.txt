@@ -1,0 +1,252 @@
+TITAN SYSTEM
+Inspect and manage the computer: system details, hardware, network, processes, services, software and environment.
+Query commands only read. Commands that change the system are marked [!].
+
+USAGE
+  titan_system.exe <COMMAND> [ARGUMENTS] [OPTIONS]
+  Choose one command. All options use two leading dashes.
+
+THE SAFE WAY (3 steps)
+  1. Look        Start with a query command (--info, --path, --processes). Queries change nothing.
+  2. Preview     Before any [!] command, add --dry-run. Nothing is changed; you see what would happen.
+  3. Run         Remove --dry-run after review. Changes prompt by default.
+
+QUICK EXAMPLES
+  System summary:
+    titan_system.exe --info
+
+  Find problems in PATH (missing folders, duplicates):
+    titan_system.exe --path
+
+  Preview a PATH cleanup:
+    titan_system.exe --path-clean --dry-run
+
+  Add a folder to the user PATH:
+    titan_system.exe --path-add "E:\TITAN_2.0.4\SOURCES" --confirm
+
+  Which program is listening on port 8080:
+    titan_system.exe --ports --port 8080
+
+  The 10 processes using the most memory:
+    titan_system.exe --processes --sort memory --reverse --limit 10
+
+  Services that do not come from Microsoft and are running:
+    titan_system.exe --services --third-party --service-state running
+
+  Programs installed since a date:
+    titan_system.exe --installed --installed-after 2026-11-15
+
+  Drivers without a valid signature:
+    titan_system.exe --unsigned-drivers
+
+  Watch memory every 5 seconds:
+    titan_system.exe --memory --watch 5
+
+  Save a snapshot now, compare after a change:
+    titan_system.exe --snapshot "before.json"
+    titan_system.exe --diff-snapshot "before.json"
+
+  Preview ending a process:
+    titan_system.exe --kill 1234 --dry-run
+
+  Machine-readable results (for scripts and agents):
+    titan_system.exe --os --json
+
+LEGEND
+  <VALUE>   A value you must provide.
+  [!]       Changes the system. Use only after a --dry-run.
+
+1. ENVIRONMENT VARIABLES
+  --env                     List the environment variables of the current process.
+  --env-user                List the persistent user variables.
+  --env-system              List the persistent system variables.
+  --env-get <NAME>          Print the value of one variable.
+  --env-search <TEXT>       Search names and values of the current environment.
+  --env-set <NAME> <VALUE> [!]   Set a persistent variable (user scope by default).
+  --env-delete <NAME> [!]   Delete a persistent variable (user scope by default).
+  --env-export <FILE>       Save the persistent variables to a file.
+  --env-import <FILE> [!]   Set persistent variables from a file saved by --env-export.
+  --system [!]              Use the system scope instead of the user scope (needs administrator rights).
+
+2. PATH
+  --path                    Show the PATH entries with existence and duplicate checks.
+  --path-add <DIR> [!]      Add a folder to PATH.
+  --path-remove <DIR> [!]   Remove a folder from PATH.
+  --path-clean [!]          Remove missing folders and duplicate entries from PATH.
+  --path-position <WHERE>   Where --path-add puts the folder: first, last (default: last). Alias: --position.
+
+3. SYSTEM IDENTITY
+  --info                    System summary.
+  --about                   About this tool.
+  --version                 Print the version.
+  --os                      Operating system details.
+  --hostname                Computer names.
+  --user                    Current user.
+  --admin                   Check whether the process is elevated.
+  --uptime                  Time since boot.
+  --time                    Local and UTC time.
+  --timezone                Time zone details.
+  --locale                  Locale and code pages.
+
+4. HARDWARE
+  --cpu                     Processor details.
+  --gpu                     Display adapters.
+  --memory                  Memory usage.
+  --ram-modules             Installed memory modules (size, speed, slot).
+  --bios                    BIOS and system identity.
+  --board                   Motherboard details.
+  --battery                 Battery status.
+  --power                   Power source and active power plan.
+  --screen                  Monitors and resolutions.
+  --usb                     Connected USB devices.
+  --audio                   Audio devices.
+  --printers                Installed printers.
+
+5. DISKS AND FOLDERS
+  --disks                   All drives.
+  --disk <DRIVE>            Details of one drive, e.g. --disk "C:".
+  --disk-health             Health status of the physical disks.
+  --known-folders           Well-known folder locations. Alias: --folders.
+  --temp                    Temp folder path, file count and size.
+
+6. NETWORK
+  --network                 Network adapters and addresses.
+  --ports                   Listening TCP ports and bound UDP ports.
+  --connections             Active connections with the process that owns each one.
+  --dns                     DNS servers and the resolver cache.
+  --hosts                   Show the hosts file.
+  --firewall                Firewall status per profile.
+  --port <N>                Show only this port (use with --ports or --connections).
+  --protocol <NAME>         Show only tcp or udp (use with --ports or --connections).
+
+7. PROCESSES
+  --processes [FILTER]      Running processes.
+  --process-tree            Show processes as a parent and child tree.
+  --process-info <PID>      Details of one process: path, command line, parent, memory, threads.
+  --process-modules <PID>   Modules (DLLs) loaded by a process.
+  --process-files <PID>     Files and handles opened by a process.
+  --process-threads <PID>   Threads of a process.
+  --process-env <PID>       Environment variables of a process.
+  --owner-filter <NAME>     Show only processes that belong to this user.
+  --parent <PID>            Show only the children of this process.
+  --min-memory <SIZE>       Show only processes using at least this much memory (e.g. 500MB).
+  --min-cpu <PERCENT>       Show only processes using at least this much processor time.
+  --suspend <PID> [!]       Pause a process.
+  --resume <PID> [!]        Continue a paused process.
+  --set-priority <PID> <LEVEL> [!]  Change the priority: idle, below-normal, normal, above-normal, high.
+  --kill <PID> [!]          Terminate a process.
+  --kill-name <NAME> [!]    Terminate every process with this name.
+  --kill-tree <PID> [!]     Terminate a process and all of its children.
+
+8. SERVICES
+  --services [FILTER]       Windows services.
+  --service-info <NAME>     Details of one service: path, account, start type, recovery actions.
+  --service-deps <NAME>     Services this service needs, and services that need it.
+  --service-state <STATE>   Show only services in this state: running, stopped, paused. Alias: --state.
+  --start-type <TYPE>       Show only services with this start type: automatic, manual, disabled.
+  --account <NAME>          Show only services that run under this account.
+  --third-party             Show only services that do not come from Microsoft.
+  --service-start <NAME> [!]    Start a service.
+  --service-stop <NAME> [!]     Stop a service.
+  --service-restart <NAME> [!]  Restart a service.
+  --service-set-start <NAME> <TYPE> [!]  Change the start type: automatic, manual, disabled.
+  --service-wait <SECONDS>  After a start, stop or restart, wait until the service reaches its new state. Alias: --wait.
+
+9. SOFTWARE
+  --installed [FILTER]      Installed applications.
+  --installed-info <NAME>   Details of one application: publisher, version, install date, location, uninstall command.
+  --publisher <NAME>        Show only applications from this publisher.
+  --installed-after <DATE>  Show only applications installed after this date (YYYY-MM-DD).
+  --installed-before <DATE> Show only applications installed before this date (YYYY-MM-DD).
+  --installed-scope <SCOPE> Show only applications installed for: user, system.
+  --store-apps              Microsoft Store applications.
+  --store-app-info <NAME>   Details of one Store application: version, location, permissions.
+  --updates                 Installed Windows updates.
+  --updates-pending         Windows updates waiting to be installed.
+  --features                Windows optional features and their state.
+  --runtimes                Installed runtimes: .NET, Visual C++ redistributables, Java, Python.
+  --file-associations [EXT] Which program opens each file type, or one type (e.g. .json).
+  --uninstall <NAME> [!]    Run the uninstall command of an application.
+
+10. DRIVERS AND DEVICES
+  --drivers [FILTER]        Kernel and file system drivers.
+  --driver-info <NAME>      Details of one driver: path, version, signer, state.
+  --unsigned-drivers        Drivers without a valid signature.
+  --driver-provider <NAME>  Show only drivers from this provider.
+  --driver-state <STATE>    Show only drivers in this state: running, stopped.
+  --driver-older-than <AGE> Show only drivers older than this period (e.g. 365d).
+  --driver-export <DIR>     Save a copy of the installed third-party drivers to a folder.
+  --devices [FILTER]        All hardware devices.
+  --device-info <ID>        Details of one device: class, driver, state, location.
+  --problem-devices         Devices that report an error.
+  --device-disable <ID> [!] Disable a device.
+  --device-enable <ID> [!]  Enable a device again.
+
+11. STARTUP AND SCHEDULED TASKS
+  --startup                 Startup programs.
+  --startup-info <NAME>     Details of one startup program: command, location, user, publisher.
+  --startup-location <WHERE>  Show only startup programs from: registry, folder.
+  --startup-impact          Estimated effect of each startup program on boot time.
+  --boot-analysis           Last boot duration and the slowest items.
+  --startup-add <NAME> <COMMAND> [!]  Add a startup program.
+  --startup-remove <NAME> [!]   Remove a startup program.
+  --startup-disable <NAME> [!]  Disable a startup program.
+  --startup-enable <NAME> [!]   Enable a startup program again.
+  --scheduled-tasks [FILTER]  Scheduled tasks, including the ones that run at logon or boot.
+  --task-info <NAME>        Details of one task: triggers, action, account, last and next run.
+  --task-state <STATE>      Show only tasks in this state: ready, running, disabled.
+  --task-run <NAME> [!]     Run a task now.
+  --task-disable <NAME> [!] Disable a task.
+  --task-enable <NAME> [!]  Enable a task again.
+  --task-delete <NAME> [!]  Delete a task.
+
+12. SAFETY
+  --dry-run                 Preview only. Changes nothing.
+  --confirm                 Ask before every change.
+  --protected-guard         Refuse to end critical system processes and services (default).
+  --no-protected-guard [!]  Turn the protected guard off.
+  --force [!]               Skip the confirmation prompt and warnings.
+
+
+  --backup-file <FILE>      Save the current value to this file before changing a variable or PATH.
+
+13. MONITORING AND SNAPSHOTS
+  --watch <SECONDS>         Repeat the query every N seconds until stopped.
+  --samples <N>             Stop --watch after N samples.
+  --snapshot <FILE>         Save the full system state to a file.
+  --diff-snapshot <FILE>    Compare the current state with a saved snapshot.
+
+14. SHOWING RESULTS
+  --sort <FIELD>            Order the list: name, pid, cpu, memory, start (depends on the command).
+  --reverse                 Reverse the order.
+  --limit <N>               Show only the first N rows.
+  --offset <N>              Skip the first N rows.
+  --columns <C1,C2,...>     Choose output columns.
+  --names                   Show names only.
+  --count-only, --count     Show only how many rows matched.
+  --human                   Show sizes as KB, MB, GB.
+  --time-format <FORMAT>    Timestamp style: iso, local, epoch.
+  --case-sensitive          Make FILTER matching case-sensitive.
+  --filter-regex            Treat FILTER as a regular expression.
+  --quiet                   Hide informational messages; results are still printed.
+  --verbose                 Show extra detail.
+  --no-color                Disable colors.
+
+15. FOR SCRIPTS AND AGENTS
+  --json                    Output one JSON result.
+  --ndjson                  Output one JSON object per line (good for streaming).
+  --csv                     Output results as CSV.
+  --tsv                     Output tab-separated values.
+  --markdown                Output a Markdown table.
+  --no-header               Leave out the header row in CSV, TSV and Markdown output.
+  --output <FILE>           Write the report to a file instead of the screen.
+  Exit codes: 0 = success, 1 = runtime error, 2 = invalid arguments, 3 = administrator rights required.
+  Recommended: --dry-run --json to plan, then --confirm to execute.
+
+16. HELP AND CONFIGURATION
+  --help                    Show this menu.
+  --guide                   Show the complete guide for power users and AI agents.
+  --examples                Show more ready-to-use examples.
+  --completion <SHELL>      Print a PowerShell tab-completion script.
+  --config <FILE>           Load default options from a file.
+  --print-config            Show the active configuration and exit.

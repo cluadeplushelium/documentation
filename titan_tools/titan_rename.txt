@@ -1,0 +1,176 @@
+TITAN RENAME
+Rename files and folders with preview, safety checks and undo.
+File contents are never changed: only names are.
+
+USAGE
+  titan rename [OPTIONS] <TARGET...>
+  Use -- to end option parsing. All options use double-dash (--name).
+
+THE SAFE WAY (3 steps)
+  1. Preview     Add --dry-run. Nothing is renamed; you see exactly what would happen.
+  2. Run         Remove --dry-run. An undo journal is written automatically.
+  3. Undo        If something is wrong: titan rename --undo
+                 (use --journal <FILE> to choose which journal to read).
+
+QUICK EXAMPLES
+  Rename files from a CSV list:
+    titan rename --from-csv "names.csv" --ext png "E:\Images"
+  Preview first:
+    titan rename --from-csv "names.csv" --ext png "E:\Images" --dry-run
+  Excel CSV:
+    titan rename --from-csv "names.csv" --csv-delimiter ";" --csv-header --ext png "E:\Images"
+  Replace spaces:
+    titan rename --strip-spaces --recursive "E:\Docs"
+  Lowercase names and extensions:
+    titan rename --case lower --include-ext --image-files "E:\Photos"
+  Number by modification time:
+    titan rename --number --pad 3 --sort mtime --image-files "E:\Photos"
+  Replace text:
+    titan rename --replace "IMG_" "Holiday_" --glob "IMG_*" "E:\Photos"
+  Machine-readable preview:
+    titan rename --from-csv "names.csv" --ext png "E:\Images" --dry-run --json
+
+LEGEND
+  <VALUE>   A value you must provide.
+  [!]       Risky option. Use only after a --dry-run.
+
+1. WHAT TO RENAME: TARGETS AND LISTS
+  <TARGET...>               Files or folders to rename. A folder is scanned for items.
+  --from-list <FILE>        Paths listed one per line; relative paths use the list directory.
+  --from-csv <FILE>         Column 1 is current stem; column 2 is the label to add.
+  --csv-header              Skip the first CSV row.
+  --csv-delimiter <CHAR>    CSV separator (default ","); use ";" for Excel exports.
+  --sandbox-root <DIR>      Refuse reads or writes outside this folder.
+
+2. WHAT TO RENAME: SCOPE
+  --recursive               Include subfolders.
+  --max-depth <N>           Go down at most N levels.
+  --min-depth <N>           Ignore entries above level N.
+  --files-only              Rename files only.
+  --folders                 Also rename folders; recursive traversal is bottom-up.
+  --empty-folders           Select empty folders only.
+  --hidden                  Include hidden, dot and system entries.
+  --follow-symlinks         Traverse symlinks and junctions with cycle protection.
+  --respect-gitignore       Skip entries matched by .gitignore.
+
+3. WHAT TO RENAME: FILTER BY NAME
+  --ext <E1,E2,...>         Include extensions such as png,jpg, .png, or *.png.
+  --exclude-ext <LIST>      Exclude extensions.
+  --glob <PATTERN>          Include a wildcard pattern; repeatable.
+  --regex <PATTERN>         Include a linear-time regular expression.
+  --case-sensitive          Use case-sensitive name matching.
+  --exclude <LIST>          Exclude matching names or paths.
+  --exclude-dir <LIST>      Never enter or rename matching folders.
+
+4. WHAT TO RENAME: FILTER BY TYPE
+  --text-files              Text and log files.
+  --doc-files               Office and document files.
+  --image-files             Raster and vector images.
+  --audio-files             Audio files.
+  --video-files             Video files.
+  --dev-files               Source and development files.
+  --config-files            Structured configuration files.
+  --archive-files           Archives and containers.
+  --executable-files        Programs and libraries.
+  --database-files          Local database files.
+
+5. WHAT TO RENAME: FILTER BY SIZE, DATE AND STATE
+  --empty                   Zero-byte files and empty folders.
+  --readonly                Read-only entries.
+  --min-size <SIZE>         Minimum size (B, KB, MB, GB, TB).
+  --max-size <SIZE>         Maximum size.
+  --newer-than <AGE>        Changed within a period such as 30s, 10m, 12h, 7d.
+  --older-than <AGE>        Unchanged for more than a period.
+  --modified-after <DATE>   Changed on or after YYYY-MM-DD.
+  --modified-before <DATE>  Changed on or before YYYY-MM-DD.
+
+6. SAFETY
+  --dry-run                 Preview only; writes nothing.
+  --confirm                 Show the plan and ask before renaming.
+  --protected-guard         Block protected paths (default).
+  --no-protected-guard [!]  Disable protected-path checks.
+  --check-locks             Skip entries locked by another process.
+  --max-renames <N>         Abort before execution when the plan exceeds N.
+  --timeout <DURATION>      Total time limit, such as 500ms or 10s.
+  --strict                  Treat access and runtime errors as fatal.
+  --force [!]               Skip prompts and warnings only; never implies overwrite.
+
+7. WHEN A NAME ALREADY EXISTS
+  --conflict <MODE>         abort (default), skip, or increment.
+  --overwrite [!]           Replace an existing file; requires --confirm or --force.
+  --backup-ext <EXT>        Preserve replaced content under this suffix.
+
+8. RELIABILITY AND UNDO
+  --journal <FILE>          Journal path (default .titan_rename_log.json).
+  --undo                    Reverse the selected journal and restore backups.
+  --no-journal [!]          Disable the undo journal.
+  --fail-fast               Stop at the first runtime error; prior changes remain.
+  --rollback-on-error       Stop and restore every change from this run.
+  --retry <N>               Retry each failed rename operation N times.
+  --retry-delay <SEC>       Seconds between retries.
+
+9. HOW NAMES ARE BUILT
+  --replace <PAT> <REP>     Replace literal text.
+  --replace-regex <P> <R>   Replace regex text; $1 and $2 are captures.
+  --replace-first           Replace only the first match.
+  --remove <TEXT>           Remove literal text.
+  --remove-regex <PAT>      Remove regex matches.
+  --prefix <TEXT>           Add a stem prefix.
+  --suffix <TEXT>           Add a stem suffix.
+  --trim <N>                Truncate the stem.
+  --case <STYLE>            upper, lower, title, snake, kebab, camel, pascal.
+  --include-ext             Include the extension in case conversion.
+  --stem-only               Limit replace/remove/case to the stem.
+  --set-ext <EXT>           Set the extension.
+  --lower-ext               Lowercase the extension.
+  --strip-spaces            Replace whitespace runs with "_".
+  --normalize-spaces        Replace whitespace/punctuation runs with "-".
+  --sanitize                Remove illegal characters and trailing dots/spaces.
+  --ascii-only              Transliterate non-ASCII characters.
+  --template <PATTERN>      Tokens: {stem} {ext} {num} {parent} {date} {mtime} {size} {hash}.
+  --hash-algo <ALGO>        md5, sha1, sha256, sha512, blake3.
+
+10. NUMBERING
+  --number                  Enable numbering.
+  --start <N>               First number (default 1).
+  --step <N>                Increment (default 1; cannot be 0).
+  --pad <WIDTH>             Zero-pad width from 1 to 255.
+  --format <FMT>            Number format (default {num}_{stem}).
+
+11. SHOWING RESULTS
+  --sort <FIELD>            name, path, size, mtime, ctime, ext, depth.
+  --reverse                 Reverse the order.
+  --limit <N>               Keep the first N entries after sorting.
+  --offset <N>              Skip N entries after sorting.
+  --names                   Show basenames.
+  --full-paths              Show absolute paths.
+  --relative                Show paths relative to the target root.
+  --count-only, --count     Show only the renamed count.
+  --summary                 Print a compact summary.
+  --quiet                   Show errors only.
+  --verbose                 Show every item.
+  --no-color                Disable colors.
+
+12. FOR SCRIPTS AND AGENTS
+  --json                    One JSON result.
+  --ndjson                  One JSON object per line plus a summary record.
+  --csv                     RFC 4180 report output.
+  --tsv                     Tab-separated report output.
+  --markdown                Markdown table report.
+  --no-header               Omit tabular headers.
+  --null                    NUL-separated result paths.
+  --output <FILE>           Atomically write the report.
+  --export-txt              Write rename_report.txt.
+
+13. HELP AND CONFIGURATION
+  --help                    Show this menu.
+  --guide                   Show the complete guide.
+  --examples                Show ready-to-use examples.
+  --completion <SHELL>      Generate PowerShell completion.
+  --config <FILE>           Load UTF-8 key=value defaults.
+  --print-config            Print effective configuration.
+
+EXIT CODES
+  0  Success.
+  1  Runtime or partial failure.
+  2  Invalid arguments or configuration.

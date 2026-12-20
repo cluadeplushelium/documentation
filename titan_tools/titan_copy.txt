@@ -1,0 +1,182 @@
+TITAN COPY
+Copy files and folders with preview, safety checks, verification and undo.
+The original files are never changed or removed.
+
+USAGE
+  titan_copy [OPTIONS] SRC [SRC...] DEST
+  titan_copy [FILTERS] --from-dir <DIR> --to-dir <DIR> [OPTIONS]
+  titan_copy --todo --from-dir <A> --to-dir <B> [OPTIONS]
+
+THE SAFE WAY (3 steps)
+  1. Preview     Add --dry-run. Nothing is copied; you see exactly what would happen.
+  2. Run         Remove --dry-run and add --journal "copy.journal" to record the copy.
+  3. Undo        If something is wrong: titan_copy --undo "copy.journal"
+                 (removes only the copies created by that run; originals stay untouched).
+
+QUICK EXAMPLES
+  Copy all JSON files into one folder:
+    titan_copy --ext "*.json" --from-dir "C:\Docs" --to-dir "C:\Docs\JSON_FILES"
+
+  Preview first (no changes):
+    titan_copy --ext "*.json" --from-dir "C:\Docs" --to-dir "C:\Docs\JSON_FILES" --dry-run
+
+  Back up music, verified and undoable:
+    titan_copy --audio-files --from-dir "F:\Music" --to-dir "C:\Backup\Music" --verify --journal "copy.journal"
+
+  Copy a whole project, keeping folders and timestamps:
+    titan_copy --recursive --keep-structure --preserve-times --from-dir "C:\Project" --to-dir "C:\Backup\Project"
+
+  Copy every immediate child and complete tree, leaving the source untouched:
+    titan_copy --todo --from-dir "C:\Project" --to-dir "C:\Backup\Project" --verify --journal "C:\Backup\copy.journal"
+
+  Copy only new or changed files into an existing backup:
+    titan_copy --recursive --from-dir "C:\Work" --to-dir "C:\Backup\Work" --conflict newer
+
+  Machine-readable preview (for scripts and agents):
+    titan_copy --ext "*.json" --from-dir "C:\Docs" --to-dir "C:\JSON" --dry-run --json
+
+LEGEND
+  <VALUE>   A value you must provide.
+  [!]       Risky option. Use only after a --dry-run.
+
+1. WHERE TO COPY FROM AND TO
+  --from-dir <DIR>          Folder to take items from.
+  --todo                    Copy all contents of --from-dir into --to-dir, not the source folder itself.
+                            Includes hidden files, complete and empty directories, and links as links.
+                            Requires --from-dir and --to-dir; rejects filters, limits and placement options.
+                            Excludes the destination when it lies inside the source; rejects unsafe self-copy.
+                            Existing directories merge with --conflict overwrite/newer/larger/ask;
+                            --conflict skip skips the whole colliding subtree; rename renames its top-level root.
+                            Existing files follow the selected conflict policy; default is an error.
+  --to-dir <DIR>            Folder to copy items into. Created if missing.
+  --from-list <FILE>        Copy the paths listed in a text file (one path per line).
+  --parents                 Create any missing parent folders of the destination.
+  --sandbox-root <DIR>      Refuse to read or write anything outside this folder.
+
+2. WHAT TO COPY: SCOPE
+  --recursive               Include subfolders.
+  --max-depth <N>           Go down at most N folder levels.
+  --min-depth <N>           Ignore items above folder level N.
+  --files-only              Copy files only.
+  --folders                 Copy folders only.
+  --empty-folders           Select empty folders only.
+  --hidden                  Include hidden files and folders.
+  --follow-symlinks         Copy what a shortcut points to instead of the shortcut itself.
+  --respect-gitignore       Skip anything matched by .gitignore rules.
+
+3. WHAT TO COPY: FILTER BY NAME
+  --ext <EXT>               Only these extensions, e.g. "*.json" or "json,txt".
+  --glob <PATTERN>          Only names matching a wildcard, e.g. "report_*".
+  --regex <PATTERN>         Only names matching a regular expression.
+  --case-sensitive          Make name matching case-sensitive.
+  --exclude <PATTERN>       Never copy names matching this pattern.
+  --exclude-ext <EXT>       Never copy these extensions.
+                            Aliases: --skip-ext, --keep-ext (leave them out).
+  --exclude-dir <PATTERN>   Never enter or copy folders matching this pattern.
+                            Aliases: --skip-dir, --keep-dir (leave them out).
+
+4. WHAT TO COPY: FILTER BY TYPE
+  --text-files              Text files (txt, md, log, ...).
+  --doc-files               Documents (doc, docx, pdf, xls, ppt, ...).
+  --image-files             Images (jpg, png, gif, webp, ...).
+  --audio-files             Audio (mp3, wav, flac, m4a, ...).
+  --video-files             Video (mp4, mkv, avi, mov, ...).
+  --dev-files               Source code and project files.
+  --config-files            Configuration files (json, yaml, ini, toml, ...).
+  --archive-files           Archives (zip, rar, 7z, tar, ...).
+  --executable-files        Programs and installers (exe, msi, bat, ...).
+  --font-files              Fonts (ttf, otf, woff, ...).
+  --database-files          Databases (db, sqlite, mdb, ...).
+
+5. WHAT TO COPY: FILTER BY SIZE AND DATE
+  --empty                   Zero-byte files only.
+  --min-size <SIZE>         At least this big (e.g. 10MB).
+  --max-size <SIZE>         At most this big.
+  --newer-than <AGE>        Changed within the last period (e.g. 7d, 12h).
+  --older-than <AGE>        Not changed for at least this period.
+  --modified-after <DATE>   Changed after this date (YYYY-MM-DD).
+  --modified-before <DATE>  Changed before this date (YYYY-MM-DD).
+
+6. SAFETY
+  --dry-run                 Preview only. Changes nothing.
+  --confirm                 Ask before copying.
+  --protected-guard         Block copies that write into system or protected paths (default).
+  --no-protected-guard [!]  Turn the protected-path guard off.
+  --check-locks             Skip files that are open in another program.
+  --verify-space            Check the destination has enough free space first.
+  --dedup-skip              Skip files already at the destination with identical content.
+  --strict                  Treat warnings as errors.
+  --force [!]               Skip safety prompts and warnings.
+
+7. WHEN A FILE ALREADY EXISTS AT THE DESTINATION
+  --conflict <MODE>         Choose the behavior: skip, overwrite, rename, ask, newer, larger.
+  --overwrite [!]           Replace existing files (same as --conflict overwrite).
+  --backup                  Save a copy of any destination file that gets replaced.
+  --backup-dir <DIR>        Folder where those backups are kept.
+
+8. RELIABILITY AND UNDO
+  --verify                  Confirm each copied file is identical to the original.
+  --hash-algo <ALGO>        Method used by --verify: md5, sha1, sha256, blake3.
+  --atomic                  Each file appears at the destination complete or not at all.
+  --rollback-on-error       If anything fails, remove every copy already made in this run.
+  --journal <FILE>          Record every operation so the copy can be undone.
+  --undo <JOURNAL>          Remove the copies created by a previous run, using its journal.
+  --retry <N>               Retry a failed operation N times.
+  --retry-delay <SEC>       Seconds to wait between retries.
+  --fail-fast               Stop at the first error.
+
+9. HOW FILES ARE PLACED
+  --keep-structure          Recreate the original subfolders at the destination.
+  --flatten                 Put every file directly in the destination, no subfolders.
+  --merge-dirs              Merge into an existing folder of the same name.
+  --organize-by <RULE>      Create subfolders by: ext, date, year, month, type, size.
+  --rename-template <TPL>   Rename while copying, e.g. "{date}_{name}.{ext}".
+  --preserve-times          Keep original created and modified times.
+  --preserve-attrs          Keep original file attributes.
+
+10. SPEED AND LIMITS
+  --threads <N>             Number of parallel workers.
+  --timeout <SEC>           Maximum time per operation.
+  --max-files <N>           Stop after N files.
+  --max-bytes <SIZE>        Stop after this much data (e.g. 500MB).
+  --bandwidth-limit <RATE>  Cap transfer speed (e.g. 20MB/s).
+  --no-cross-volume         Refuse copies between different drives.
+  --only-cross-volume       Copy only items that go to a different drive.
+
+11. SHOWING RESULTS
+  --sort <FIELD>            Order the list by: name, size, date, ext.
+  --reverse                 Reverse the order.
+  --limit <N>               Show or process only the first N items.
+  --offset <N>              Skip the first N items.
+  --names                   Show names only.
+  --full-paths              Show complete paths.
+  --relative                Show paths relative to the source folder.
+  --count-only              Show only how many items matched.
+  --total-size              Show the total size of matched items.
+  --human                   Show sizes as KB, MB, GB.
+  --summary                 Print a short summary at the end.
+  --quiet                   Show errors only.
+  --verbose                 Show details for every item.
+  --no-color                Disable colors.
+
+12. FOR SCRIPTS AND AGENTS
+  --json                    Output one JSON result.
+  --ndjson                  Output one JSON object per line (good for streaming).
+  --csv                     Output CSV.
+  --markdown                Output a Markdown table.
+  --output <FILE>           Write the report to a file instead of the screen.
+  Recommended: --dry-run --json to plan, then --journal <FILE> --verify to execute.
+
+13. HELP AND CONFIGURATION
+  --help                    Show this menu.
+  --guide                   Show a step-by-step guide to copying files safely.
+  --examples                Show more ready-to-use examples.
+  --completion <SHELL>      Print a shell completion script (bash, zsh, fish, powershell).
+  --config <FILE>           Load default options from a file.
+  --print-config            Show the active configuration and exit.
+
+
+EXIT CODES
+  0  Complete success.
+  1  Runtime or partial failure.
+  2  Invalid arguments or configuration.

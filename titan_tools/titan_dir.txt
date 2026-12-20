@@ -1,0 +1,183 @@
+TITAN DIR
+Explore folders: list, count, measure, compare, and check them for problems.
+DIR is read-only: it never changes, moves or deletes anything.
+
+USAGE
+  titan dir [OPTIONS] [--] [DIR...]
+  Use -- to end option parsing; everything after it is a folder.
+  Default folder: the current folder.
+  --full-details also accepts a file path and lists only direct files for a folder.
+
+THE SMART WAY (3 steps)
+  1. Overview    Add --summary (or --tree --max-depth 2) to understand a folder quickly.
+  2. Narrow      Add filters (--ext, --min-size, --older-than, ...) and --count-only to check the size of the result.
+  3. Report      Dig deeper with a report or a diagnostic, then export (--json, --csv, --export-md).
+
+QUICK EXAMPLES
+  One-screen overview of a folder tree:
+    titan dir --recursive --summary "E:\Docs"
+
+  Show the folder structure, 3 levels deep:
+    titan dir --tree --max-depth 3 "E:\Project"
+
+  Count JSON files only:
+    titan dir --ext json --recursive --count-only "E:\Docs"
+
+  The 20 largest video files, with readable sizes:
+    titan dir --video-files --recursive --largest 20 --human-readable "F:\Videos"
+
+  Which extensions take the most space:
+    titan dir --recursive --extensions --human-readable "E:\Docs"
+
+  Find duplicate files by content:
+    titan dir --recursive --duplicates --duplicates-by hash "F:\Music"
+
+  Where is the disk space going:
+    titan dir --recursive --disk-usage --human-readable "E:\Work"
+
+  Compare a folder with its backup:
+    titan dir "E:\Work" --compare "G:\Backup\Work"
+
+  Check for names and paths that cause problems on Windows:
+    titan dir --recursive --invalid-names --long-paths --case-conflicts "E:\Docs"
+
+  Machine-readable results (for scripts and agents):
+    titan dir --ext json --recursive --json "E:\Docs"
+
+LEGEND
+  <VALUE>   A value you must provide.
+
+1. WHAT TO LIST: TARGETS AND SCOPE
+  [DIR...]                  Folders to examine (a positional argument, not an option).
+  --recursive               Include subfolders.
+  --max-depth <N>           Go down at most N folder levels.
+  --min-depth <N>           Ignore items above folder level N.
+  --files-only              List files only.
+  --folders                 List folders only.
+  --empty-folders           List empty folders only.
+  --hidden                  Include hidden, dot and system folders.
+  --follow-symlinks         Go into symbolic links and junctions (safe against loops).
+  --respect-gitignore       Skip anything matched by .gitignore rules.
+
+2. WHAT TO LIST: FILTER BY NAME
+  --ext <E1,E2,...>         Only these extensions, e.g. "json,txt".
+  --exclude-ext <E1,E2,...> Skip these extensions.
+  --glob <PATTERN>          Only paths matching a wildcard; braces such as {a,b} are supported.
+  --regex <PATTERN>         Only names matching a regular expression.
+  --case-sensitive          Make glob and regex matching case-sensitive.
+  --exclude <P1,P2,...>     Skip files and folders matching these patterns.
+  --exclude-dir <D1,D2,...> Skip folders by name.
+
+3. WHAT TO LIST: FILTER BY TYPE
+  --text-files              Text and log files.
+  --doc-files               Office and document files.
+  --image-files             Raster and vector images.
+  --audio-files             Audio files.
+  --video-files             Video files.
+  --dev-files               Source code and headers.
+  --config-files            Structured and configuration files.
+  --archive-files           Compressed archives and containers.
+  --executable-files        Programs and libraries.
+  --font-files              Font files.
+  --database-files          Local database files.
+  Type filters can be combined.
+
+4. WHAT TO LIST: FILTER BY SIZE AND DATE
+  --min-size <SIZE>         At least this big (B, KB, MB, GB, TB).
+  --max-size <SIZE>         At most this big.
+  --newer-than <AGE>        Changed within the last period (e.g. 30s, 10m, 12h, 7d, 2w).
+  --older-than <AGE>        Not changed for more than this period.
+  --modified-after <DATE>   Changed after this date (YYYY-MM-DD or epoch).
+  --modified-before <DATE>  Changed before this date.
+  --created-after <DATE>    Created after this date.
+  --created-before <DATE>   Created before this date.
+
+5. WHAT TO LIST: FILTER BY STATE AND OWNER
+  --empty                   Zero-byte files and empty folders only.
+  --readonly                Read-only items only.
+  --system-files            Items with the System attribute only.
+  --reparse-points          Symbolic links and junctions only.
+  --owner-filter <NAME>     Items owned by this account only.
+
+6. VIEWS AND REPORTS
+  --complete                Full directory intelligence report.
+  --summary                 Compact one-screen statistical overview.
+  --tree                    Tree view (combine with --max-depth).
+  --tree-complete           Complete tree view, up to 6 levels deep.
+  --extensions              Group files by extension: count, bytes and share.
+  --group-by <KEY>          Group results with count, bytes and share. Keys: ext, type, dir, date, size.
+  --size-histogram          Show how file sizes are distributed.
+  --age-histogram           Show how file ages are distributed.
+  --disk-usage              Show the cumulative size of every subfolder.
+  --compare <DIR>           Compare with another folder: only-A, only-B, changed, same.
+  --largest <N>             The N largest files.
+  --smallest <N>            The N smallest files.
+
+7. COUNTS AND TOTALS
+  --count-only, --count     Print only the total number of matched entries.
+  --count-extension <EXT>   Print only the number of files with this extension.
+  --total-size              Print only the total size of the matches.
+
+8. DIAGNOSTICS: FIND PROBLEMS
+  --duplicates              Detect identical files (size pre-filter, then hash).
+  --duplicates-by <KEY>     How duplicates are detected: name, size, hash.
+  --long-paths              Flag paths near (240+) or over (260+) characters.
+  --invalid-names           Find reserved Windows names, trailing dots or spaces, illegal characters.
+  --case-conflicts          Find names in one folder that differ only by letter case.
+  --signature-scan          Compare the real file signature (magic bytes) with the extension.
+  --encoding-scan           Detect text encoding: UTF-8, UTF-8 BOM, UTF-16 LE/BE, ANSI, binary.
+  --line-endings            Check consistency of line endings (CRLF vs LF).
+  --ads                     Detect NTFS Alternate Data Streams.
+  --broken-links            Find symbolic links and junctions that point to missing targets.
+
+9. DETAILS PER ITEM
+  --hash                    Include a digest for every matched file.
+  --hash-algo <ALGO>        Digest method: md5, sha1, sha256, sha512, blake3.
+  --attributes              Show Windows attributes of each item.
+  --owner                   Show the owner of each item.
+
+10. SHOWING RESULTS
+  --names                   Show names only.
+  --full-paths              Show complete resolved paths.
+  --full-details            Inspect one file or all direct files (including hidden).
+                            Windows: storage, security, UTC times and SHA-256.
+                            No subfolder descent or reparse point hashing.
+                            Already includes --files-only, --human-readable, --attributes,
+                            --hash, --full-paths, --created and --modified. Omit these.
+                            Filters and exports apply to direct files only.
+  --relative                Show paths relative to the target folder.
+  --columns <C1,C2,...>     Choose output columns (name, path, size, ext, modified, ...).
+  --sort <FIELD>            Order results: name, size, ext, modified, count.
+  --asc                     Sort ascending.
+  --desc                    Sort descending.
+  --limit <N>               Show at most N results.
+  --offset <N>              Skip the first N results.
+  --human-readable          Show sizes as KB, MB, GB.
+  --created                 Show creation timestamps.
+  --modified                Show modification timestamps.
+  --time-format <FORMAT>    Timestamp style: iso, local, epoch.
+  --no-color                Disable colors.
+  --quiet                   Hide non-essential output.
+  --verbose                 Show extra diagnostic detail.
+  --strict                  Fail on any access error instead of skipping the item.
+
+11. SAVE AND EXPORT, FOR SCRIPTS AND AGENTS
+  --json                    Structured TITAN JSON result.
+  --ndjson                  One JSON object per line (good for streaming).
+  --csv                     Export as CSV (RFC 4180).
+  --tsv                     Export as tab-separated values.
+  --no-header               Leave out the header row in CSV and TSV.
+  --null                    Separate paths with NUL bytes for safe piping.
+  --output <FILE>           Write the report to a file safely (atomic write).
+  --export-txt              Export the result lines to <target>.txt.
+  --export-md               Export a Markdown report to <target>.md.
+  Exit codes: 0 = success, 1 = strict or runtime error, 2 = invalid arguments.
+  Recommended: --count-only or --summary first, then --json once the filters are right.
+
+12. HELP AND CONFIGURATION
+  --help                    Show this menu.
+  --guide                   Show the complete guide for power users and AI agents.
+  --examples                Show more ready-to-use examples.
+  --completion <SHELL>      Generate a completion script: powershell, bash, zsh.
+  --config <FILE>           Load saved defaults from a file.
+  --print-config            Show the active effective configuration and exit.

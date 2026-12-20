@@ -1,0 +1,154 @@
+TITAN HASH - Streaming Cryptographic Hashing, Integrity Verification & Duplicate Detection
+==========================================================================================
+
+HASH computes checksums, verifies files against manifests, and finds exact
+duplicates. HASH is read-only: it never changes, moves, or deletes any file it reads.
+
+USAGE:
+  titan hash [OPTIONS] [--] <PATH>...
+  titan hash --text <STRING> [OPTIONS]
+  titan hash --stdin [OPTIONS]
+  titan hash --check <MANIFEST> [OPTIONS]
+
+  Double-dash options only. Use -- to end options; everything after it is a path.
+
+THE SMART WAY (3 steps):
+  1. Verify one file:        titan hash file.iso --expect <SHA256>
+  2. Create a manifest:      titan hash .\release --recursive --relative --output SHA256SUMS.txt
+  3. Verify the manifest:    titan hash --check SHA256SUMS.txt --threads 4
+
+1. TARGETS AND INPUT SOURCES
+  <PATH>...              Files or folders to hash
+  --text <STRING>        Hash an inline UTF-8 text string without a file
+  --stdin                Read and stream bytes from standard input
+  --check <MANIFEST>     Verify files listed in a GNU or BSD checksum manifest
+                         (accepts UTF-8 BOM, "\" and "/" separators)
+  --byte-offset <SIZE>   Start hashing at this byte offset (B, KB, MB, GB)
+  --byte-length <SIZE>   Hash at most this many bytes from the start or --byte-offset
+  --dir-hash             One deterministic Merkle-style fingerprint per target folder
+                         (sorted UTF-8 names, normalized separators, empty folders included)
+
+2. ALGORITHMS AND KEYED MODES
+  --algo <NAME>          md5, sha1, sha256, sha384, sha512, crc32, adler32, fnv1a
+                         (default: sha256)
+  --md5                  Shortcut for --algo md5
+  --sha1                 Shortcut for --algo sha1
+  --sha256               Shortcut for --algo sha256
+  --sha384               Shortcut for --algo sha384
+  --sha512               Shortcut for --algo sha512
+  --crc32                Shortcut for --algo crc32 (IEEE 802.3 32-bit checksum)
+  --adler32              Shortcut for --algo adler32 (RFC 1950 fast checksum)
+  --fnv1a                Shortcut for --algo fnv1a (64-bit fast non-crypto hash)
+  --all                  Compute md5, sha1, sha256, sha384, sha512, and crc32 in one pass
+  --hmac <KEY>      [!]  Keyed RFC 2104 HMAC with an inline key; the key is visible in
+                         shell history and the process list (prefer --hmac-file)
+  --hmac-file <FILE>     Keyed RFC 2104 HMAC with the key bytes read from a file
+                         (HMAC is rejected with crc32, adler32, and fnv1a)
+
+3. VERIFY AND DUPLICATES
+  --expect <HASH>        Compare the computed digest with an expected hash
+                         (case-insensitive; length selects algorithm; 8-hex requires --crc32 or --adler32)
+  --ignore-missing       With --check, skip missing files instead of failing
+  --warn                 With --check, warn about malformed manifest lines
+  --duplicates           Group identical files by size, then by hash
+  --include-empty        With --duplicates, include zero-byte files (excluded by default)
+  --fail-on-dup          With --duplicates, exit 1 when duplicates are found
+
+4. FOLDER SCOPE
+  --recursive            Scan subfolders
+  --max-depth <N>        Maximum folder depth (default: 1; unlimited with --recursive)
+  --min-depth <N>        Minimum folder depth before hashing files
+  --hidden               Include hidden and system files and folders
+  --follow-symlinks [!]  Follow directory symlinks and junctions with cycle protection
+  --respect-gitignore    Skip files and folders ignored by .gitignore rules
+
+5. FILTER BY NAME
+  --ext <LIST>           Include only these comma-separated extensions (e.g. .iso,.zip)
+  --exclude-ext <LIST>   Exclude these comma-separated extensions (e.g. .tmp,.log)
+  --glob <PATTERN>       Include only files matching a wildcard glob (repeatable)
+  --exclude <LIST>       Exclude files matching comma-separated glob patterns
+  --exclude-dir <LIST>   Exclude folders matching comma-separated names or globs
+
+6. FILTER BY SIZE
+  --min-size <SIZE>      Include only files at least this size (e.g. 1KB, 10MB)
+  --max-size <SIZE>      Include only files at most this size (e.g. 500MB)
+
+7. DIGEST FORMAT
+  --upper                Hexadecimal digests in UPPERCASE
+  --base64               Base64 digests instead of hexadecimal
+  --raw                  Digest only, without file paths (ideal for scripts)
+  --tag                  BSD-style tagged lines: SHA256 (path) = digest
+  --relative             Show paths relative to the scanned root folder
+
+8. SHOWING RESULTS
+  --sort <FIELD>         Sort by: path, size, hash, mtime (default: path)
+  --asc                  Ascending sort order (default)
+  --desc                 Descending sort order
+  --limit <N>            Show at most N entries
+  --offset <N>           Skip the first N entries before showing results
+  --count-only, --count  Print only the count of hashed items, failures, or duplicates
+  --summary              Print summary statistics after the results
+  --only-summary         Print only the summary block without per-file rows
+  --human-readable, --human  Format byte sizes in KB, MB, GB
+  --color                Force ANSI color even when redirected
+  --no-color             Disable ANSI color
+  --quiet                Suppress normal output and rely on exit codes
+  --verbose              Include extra details, timings, and warnings
+
+9. PERFORMANCE AND SAFETY
+  --threads <N>          Parallel workers for multi-file hashing (1..32, default: 1);
+                         output order is always deterministic
+  --strict               Abort immediately with exit code 2 on the first read or access error
+  --timeout <DUR>        Stop hashing after duration (500ms, 10s, 2m) with exit code 2
+
+10. SAVE AND EXPORT
+  --json                 Structured JSON output envelope
+  --ndjson               Newline-delimited JSON (one record per line)
+  --csv                  Comma-separated values table (RFC 4180)
+  --tsv                  Tab-separated values table
+  --markdown             GitHub-flavored Markdown table
+  --no-header            Omit the header row in CSV, TSV, and Markdown
+  --null                 NUL-separated records (ideal for xargs -0 and special filenames)
+  --output <FILE>   [!]  Atomic write of the primary output (UTF-8 without BOM, LF endings);
+                         the output file is excluded from the scan automatically
+  --export-txt           Also export hash_report_<target>_HH-MM-SS_DD_MM_YYYY.txt
+  --export-md            Also export hash_report_<target>_HH-MM-SS_DD_MM_YYYY.md
+
+11. HELP AND CONFIGURATION
+  --help                 Show this help screen
+  --guide                Show the concise hashing, verification, and automation guide
+  --examples             Show practical command examples
+  --completion <SHELL>   Generate a shell completion script (powershell, bash, zsh)
+  --config <FILE>        Load default options from a key=value file (UTF-8 BOM safe)
+  --print-config         Print the effective resolved configuration and exit
+
+QUICK EXAMPLES:
+  titan hash release.iso
+  titan hash release.iso --expect 62eb5556a929d699c70632d76453ad295f8f39bf81ae6a62d3e82049ea74d5be
+  titan hash release.iso --all --human-readable
+  titan hash --text "hello world" --sha256 --raw
+  titan hash --text "payload" --hmac-file .\key.bin --sha256
+  titan hash .\dist --recursive --threads 4 --relative --output SHA256SUMS.txt
+  titan hash --check SHA256SUMS.txt --threads 4
+  titan hash .\photos --recursive --duplicates --threads 4 --human-readable
+  titan hash .\project --recursive --dir-hash --respect-gitignore
+  titan hash big.iso --byte-offset 0 --byte-length 1MB --sha256
+
+MODE RULES:
+  --text, --stdin, --check, and <PATH>... are mutually exclusive (exit 2)
+  HMAC with crc32, adler32, or fnv1a is rejected (exit 2)
+  8-hex --expect digest requires explicit --crc32 or --adler32 (exit 2)
+
+LEGEND:
+  <VALUE>                A value you must provide
+  [!]                    Risky option: read its description before use
+
+EXIT CODES:
+  0  Success, or all digests match
+  1  Mismatch (--expect), check failed (--check), or duplicates found (--fail-on-dup)
+  2  Invalid arguments, configuration error, read/access error, --strict stop, or --timeout stop
+
+RECOMMENDED AGENT WORKFLOW:
+  1. Run with --count-only or --summary to confirm the scope
+  2. Narrow with filters (--ext, --exclude-dir, --min-size)
+  3. Run with --json (or --raw for a single digest) and check the exit code

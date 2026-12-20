@@ -1,0 +1,248 @@
+TITAN DOC 2.0.4
+Standalone document reader
+
+Read, search and export document content without opening an Office application.
+Keep the source location of each result so a reader can verify it in the original.
+
+USAGE
+  titan_doc [OPTIONS] [--] <FILE_OR_FOLDER> [MORE_TARGETS...]
+  titan_doc --from-list <FILE> [OPTIONS]
+  titan_doc --info | --help | --guide | --examples | --version
+
+  Use double-dash options only. Quote paths and sheet names containing spaces.
+  Use -- to end option parsing before a target that begins with a dash.
+  No arguments prints help. A single document prints its readable text by default.
+  Source documents are read-only. Only an explicit export writes files.
+
+DOCUMENT TYPES
+  Text documents      DOCX, ODT, RTF     Paragraphs and table rows in reading order
+  Spreadsheets        XLSX, ODS          Rows and cells from the first visible sheet
+  Presentations       PPTX, ODP          Slide text in presentation order
+  Books               EPUB               Chapters in spine order
+  Fixed pages         PDF                Embedded text in page order
+
+  Match the file signature and internal structure before choosing a reader.
+  A renamed file is reported with its detected type and a mismatch warning.
+  Legacy binary DOC, XLS and PPT files are unsupported in this specification.
+  Image-only PDF pages need OCR. Report them explicitly. Never invent missing text.
+
+THE SMART WAY (3 steps)
+  1. Inspect    Use --info with a path to identify the format and available sections.
+  2. Narrow     Choose a page, sheet, slide, chapter or table and preview with --limit.
+  3. Export     Check destinations with --dry-run, then remove it to write the result.
+
+QUICK EXAMPLES
+  Identify a document, then inspect its internal structure
+    titan_doc --info "E:\Docs\Annual Report.pdf"
+    titan_doc --outline "E:\Docs\Annual Report.pdf"
+
+  Find a phrase and show where it occurs, without exporting the whole document
+    titan_doc --page 4:18 --search "net income" --ignore-case --context 1 --locations "annual.pdf"
+
+  List worksheet names before exporting a rectangular range
+    titan_doc --list-sheets "sales.xlsx"
+    titan_doc --sheet "North West" --range B3:F120 --format csv --output "north.csv" "sales.xlsx"
+
+  Extract one table from a report, or include speaker notes with selected slides
+    titan_doc --table 2 --format csv --output "prices.csv" "catalog.docx"
+    titan_doc --slide 3:8 --notes --format md "briefing.pptx"
+
+  Read one book chapter with a bounded output size
+    titan_doc --chapter 5 --max-chars 4000 --locations "manual.epub"
+
+  Search a folder and return one record per result for an agent
+    titan_doc --recursive --ext pdf,docx --search "invoice" --ndjson "E:\Docs"
+
+  Preview a batch export that preserves the source directory structure
+    titan_doc --recursive --format md --output-dir "E:\Extracted" --dry-run "E:\Docs"
+
+  Inspect files that would otherwise look like empty search results
+    titan_doc --check --json "scan.pdf" "locked.xlsx" "damaged.odt"
+
+LEGEND
+  <VALUE>     Required option value. Indexes begin at 1. Ranges include both ends.
+  <RANGE>     A single index or START:END. Example 3:5 selects 3, 4 and 5.
+  [!]         Can replace existing exports. Preview the operation first.
+
+1. INPUT AND DISCOVERY
+  --from-list <FILE>        Read one literal path per line from a UTF-8 file. Accept a BOM.
+                            Resolve relative entries from the list's parent directory.
+  --recursive               Descend into subfolders. The default is direct files only.
+  --max-depth <N>           With --recursive, 0 means direct files, 1 adds one folder level.
+  --ext <LIST>              Filter discovered files by extension, for example pdf,docx,odt.
+  --include <GLOB>          Include matching relative paths. Repeat for alternatives.
+  --exclude <GLOB>          Exclude matching relative paths. Exclusions take precedence.
+  --hidden                  Include hidden files and folders discovered during traversal.
+
+  Explicit file targets bypass discovery filters. Skip directory links and junctions.
+  Within each folder, process relative paths in stable case-insensitive order.
+  Process duplicate file identities once, keeping the first supplied path.
+  Ignore empty list lines. Do not execute list entries or expand environment variables.
+
+2. INSPECTION AND DIAGNOSTICS
+  --info                    Without targets, show tool information. With targets, show
+                            detected type, size, section counts and available metadata.
+  --meta                    Show stored metadata only, including title, author, language
+                            and document timestamps when present. Omit absent fields.
+  --outline                 List headings, bookmarks, sheets, slide titles or chapters
+                            with their indexes and locations, where the format supplies them.
+  --check                   Check readability, encryption, package integrity and text
+                            availability. Report page-level gaps without printing the body.
+  --list-sheets             List worksheet indexes, exact names, visibility and used ranges.
+  --list-tables             List table numbers, dimensions and containing sections in DOCX/ODT.
+
+  Select a single inspection action. Inspection excludes content search and extraction.
+  A readable file with no outline or tables has an empty list, not a fabricated entry.
+    --check describes extraction readiness. It does not certify a file as safe.
+
+3. CONTENT SELECTION
+  --page <RANGE>            PDF pages by physical position, independent of printed labels.
+  --slide <RANGE>           PPTX/ODP slides by presentation position.
+  --chapter <RANGE>         EPUB chapters by spine position.
+  --section <TEXT>          DOCX/ODT heading and its body through the next heading of equal
+                            or higher level. Return every exact title match in document order.
+  --table <N>               One DOCX/ODT body table by the global number from --list-tables.
+  --headers                 Include DOCX headers, footers, footnotes and comments. Identify
+                            each part separately and emit shared parts once.
+  --notes                   Include PPTX/ODP speaker notes under their corresponding slides.
+
+  Selectors apply before search. Choose only one of page, slide, chapter, section or table.
+  A missing heading is an empty selection. An out-of-bounds numeric selector is an error.
+  A selector incompatible with the input type is never silently ignored.
+
+4. SPREADSHEETS
+  --sheet <NAME|INDEX>      Select one worksheet by exact name or 1-based workbook index.
+                            Use name:2026 for a sheet literally named 2026.
+  --all-sheets              Read all visible worksheets in workbook order.
+  --include-hidden-sheets   Include hidden sheets with --all-sheets. Explicit --sheet can
+                            select a hidden sheet directly.
+  --range <A1:B2>           Restrict one selected or default sheet to a cell or rectangle.
+  --formulas                Show stored formula expressions instead of cached values.
+  --skip-empty-rows         Omit blank rows without renumbering the source locations.
+
+  Never recalculate formulas or refresh linked data. Flag a missing cached value.
+  Preserve interior empty cells and original coordinates. Only the anchor of a merged
+  region supplies its value. Do not duplicate that value across the merged area.
+    --sheet and --all-sheets are exclusive. --range cannot span multiple sheets.
+
+5. SEARCH AND SOURCE LOCATIONS
+  --search <TEXT>           Find a literal substring in each selected text block or cell.
+  --regex <PATTERN>         Use a bounded regular expression instead of literal search.
+                            Reject invalid patterns, backreferences and lookaround.
+  --ignore-case             Use Unicode case folding for the search query.
+  --whole-word              Require Unicode word boundaries around the literal match.
+  --context <N>             Include N neighboring blocks or rows on each side. Merge overlaps.
+                            Never cross a source file, page, slide, chapter or sheet boundary.
+  --locations               Prefix text and Markdown results with the path and source location.
+  --count-only              Print the number of occurrences per file, including zero counts.
+  --files-only              Emit each matching file once, without its matching text.
+
+  Use either --search or --regex. Reject empty queries. Search modifiers require a query.
+    --whole-word applies only to --search. Count non-overlapping, nonempty matches.
+  A matching block is emitted once even if it contains multiple hits. Context adds no hits.
+    --count-only and --files-only are exclusive and neither accepts --context.
+  Search preserves original spelling, Arabic text and logical Unicode order.
+
+  Location examples
+    annual.pdf      page 7, block 3
+    sales.xlsx      sheet "North West", cell D17
+    briefing.pptx   slide 4, notes, paragraph 2
+    catalog.docx    table 2, row 3, cell 1
+    manual.epub     chapter 5, paragraph 12
+
+6. OUTPUT BUDGETS
+  --offset <N>              Skip N selected result records per file. Default 0.
+  --limit <N>               Emit at most N selected records per file. N must be positive.
+  --max-chars <N>           Bound extracted text per file in Unicode scalar values.
+  --max-file-size <SIZE>    Refuse larger source files before extraction, e.g. 40MiB.
+  --timeout <MS>            Set a per-document deadline. 0 disables the user deadline.
+  --fail-fast               Stop the batch on the first document or export error.
+
+  Apply selection, then search, then offset and limit, then context and the text budget.
+  A record is a paragraph, table row, worksheet row or matching text block/cell.
+  Report truncation and the next record offset. Never split a JSON object or UTF-8 sequence.
+  Count and file summaries require a full scan and reject record or character budgets.
+  Independent parser limits bound decompression, nesting and expanded cell counts.
+  Never run macros, scripts, embedded programs or external resource requests.
+
+7. FORMATS AND AUTOMATION
+  --format <TYPE>           text (default), md, csv or json. Markdown preserves headings
+                            and simple tables. Plain text preserves paragraph boundaries.
+  --json                    Emit one structured TITAN JSON envelope, equivalent to --format json.
+  --ndjson                  Stream one JSON object per line with a final summary record.
+  --relative                Display paths relative to the working directory where possible.
+  --summary                 Include document, result, warning and error totals.
+  --quiet                   Suppress progress and optional messages. Keep results and errors.
+  --verbose                 Explain reader selection, skipped files and limits on stderr.
+  --no-color                Disable terminal color. File and structured output never use ANSI.
+
+  CSV requires one worksheet or one selected table per output file. Reject mixed content,
+  search, location prefixes and character clipping in CSV. Quote fields containing commas,
+  quotes or line breaks. Double embedded quotes. Preserve blank columns.
+  Use one output format. --ndjson excludes --json and --format. --quiet excludes --verbose.
+  Write UTF-8. Keep diagnostics off stdout so pipes receive only requested data.
+
+  JSON envelope example for a successful search
+    {"ok":true,"exit_code":0,"error":null,"data":{"results":[{"path":"annual.pdf",
+    "location":{"page":7,"block":3},"text":"Net income","hits":1}],"truncated":false}}
+
+  Structured records always include the source path. Content records include available
+  location fields even without --locations. NDJSON types are result, warning, error and
+  summary. The final summary carries the exit code and any truncation indicators.
+
+8. EXPORT AND SAFETY
+  --output <FILE>           Save one combined result atomically instead of writing to stdout.
+  --output-dir <DIR>        Write one result per source under a single input folder.
+                            Keep relative directories and append the output extension,
+                            e.g. Team\plan.pdf becomes Team\plan.pdf.md for Markdown.
+  --dry-run                 Show selected paths, readers and planned destinations without
+                            extracting bodies or creating any files or directories.
+  --overwrite [!]           Permit replacement of existing exports only. Requires an output
+                            destination. Never replace a source, list or configuration file.
+  --confirm                 Ask once before writing exports. Declining writes nothing.
+
+  Use one destination. Reject output directories inside the source tree, duplicate output
+  paths and aliases of input files. Check all planned destinations before writing.
+    --dry-run takes precedence over confirmation. It cannot predict successful extraction.
+  A combined export commits only after all requested documents succeed. Per-file exports
+  commit independently. Preserve the previous output if parsing or writing fails.
+
+9. HELP AND CONFIGURATION
+  --help                    Show usage, common examples, options and exit codes.
+  --guide                   Show format capabilities, selection rules and troubleshooting.
+  --examples                Show ready-to-use examples grouped by task.
+  --completion <SHELL>      Print a PowerShell completion script. Use powershell.
+  --config <FILE>           Load UTF-8 key=value defaults. Allow blank lines and # comments.
+  --print-config            Show the effective settings as JSON and exit without extraction.
+  --version                 Print the standalone tool name and version.
+
+  Example settings
+    json=true
+    no-color=true
+    max-file-size=40MiB
+
+  Explicit command-line values override defaults. Reject unknown keys. Require source
+  paths, destinations, overwrite permission and confirmation on the command line.
+
+EXIT CODES
+  0   Completed successfully, including an intentional result limit or valid preview.
+  1   A completed content search found no matches in the selected documents.
+  2   Invalid syntax, conflicting options, invalid configuration or unsafe destination.
+  3   No document could be processed, a combined export failed or confirmation was declined.
+  4   Partial result. Some documents, pages or individual exports could not be processed.
+  5   A deadline or parser safety limit interrupted processing.
+
+  A limit interruption takes priority over partial results. A partial or failed scan never
+  returns the no-match code. Report encrypted, damaged, unsupported and image-only inputs
+  separately so a caller can distinguish unreadable content from a genuine zero-hit search.
+
+
+IMPLEMENTATION LIMITS
+  Inputs are limited to 256 MiB each. A package may contain at most 10000 entries,
+  64 MiB per entry and 256 MiB expanded. XML parts are limited to 32 MiB and depth 128.
+  The engine limits each document to 250000 blocks and 64 MiB of extracted text.
+  Worksheet expansion is bounded to one million cells. Patterns may use up to 4096 bytes.
+  Deadlines are checked between processing steps. A native decode already in progress
+  may finish after the requested time. Literal matching uses full Unicode case folding.
+  Regex matching uses the TITAN Thompson NFA and its Unicode character classes.
+  PDF text follows the embedded text layer. OCR and password entry are unavailable.

@@ -1,0 +1,266 @@
+SEARCH 2.0.4
+Search Windows files, folders and decoded content without editing source files.
+Reports and lists need new paths. Updating an index replaces it.
+
+USAGE
+  titan_search.exe [OPTIONS] [TARGET...]
+  titan_search [OPTIONS] [TARGET...]
+  titan_search --cpp-mode OPERATION FILE
+
+  No target uses the current folder. A file has depth 0. Its siblings are
+  not searched. Folder children start at depth 1. Quote paths with spaces.
+  Use -- before paths beginning with two hyphens. Give option values separately.
+
+QUICK EXAMPLES
+  titan_search --recursive --ext cpp,hpp src
+  titan_search --content include --matches src/main.cpp
+  titan_search --cpp-mode --struct Entry src/search.hpp
+  titan_search --content-regex 'TODO|FIXME' --recursive src
+
+LEGEND
+  SIZE  Integer bytes, KB/MB/GB or KiB/MiB/GiB. DATE  Local YYYY-MM-DD.
+  AGE   Integer with m, h or d. DURATION  Integer with ms, s, m or h.
+  Name filters ignore case by default. Content searches respect case.
+
+1. WHERE TO SEARCH
+  <TARGET...>                       Files or folders to search. multiple
+                                    allowed.
+  --from-list <FILE>                Read UTF-8 paths (lines or --null). Omit
+                                    positional targets.
+  --sandbox-root <DIR>              Reject resolved paths outside this root.
+  --save-list <FILE>                Save full result paths to a new file.
+
+2. WHAT TO SEARCH: SCOPE
+  --recursive                       Include descendants of directory targets.
+  --max-depth <N>                   Descend to depth N inclusive. Enables
+                                    recursion.
+  --min-depth <N>                   Return depth N or deeper. Enables recursion.
+  --files-only                      Return files only.
+  --folders                         Return directories only.
+  --empty                           Select zero-byte files and empty folders.
+  --empty-folders                   Select empty directories only.
+  --hidden                          Include hidden, system, and dot entries.
+  --follow-symlinks                 Follow links. directory cycles unsupported.
+  --respect-gitignore               Apply supported nested .gitignore rules.
+
+3. WHAT TO SEARCH: NAME FILTERS
+  --name <TEXT>                     Match text within a filename.
+  --ext <A,B>                       Include listed extensions.
+  --exclude-ext <A,B>               Exclude listed extensions.
+  --glob <PATTERN>                  Match a basename with * and ?. Repeat for
+                                    alternatives.
+  --regex <PATTERN>                 Include a PCRE2 filename expression.
+  --exclude <PATTERNS>              Exclude matching names or paths.
+  --exclude-dir <PATTERNS>          Exclude folders from traversal.
+  --case-sensitive                  Make name filters case-sensitive.
+
+4. WHAT TO SEARCH: FILE TYPES
+  --text-files                      Text and log files.
+  --doc-files                       Office and document files.
+  --image-files                     Image files.
+  --audio-files                     Audio files.
+  --video-files                     Video files.
+  --dev-files                       Source and development files.
+  --config-files                    Structured configuration files.
+  --archive-files                   Archives and containers.
+  --executable-files                Programs and installers.
+  --database-files                  Local database files.
+  --profile <NAME=EXT,...>          Define a custom extension profile.
+  --category <NAME>                 Select a built-in or custom profile.
+
+5. WHAT TO SEARCH: SIZE, DATE, AND STATE
+  --min-size <SIZE>                 Minimum file size.
+  --max-size <SIZE>                 Maximum file size.
+  --newer-than <AGE>                Modified within the specified period.
+  --older-than <AGE>                Modified before the specified period.
+  --modified-after <DATE>           Modified on or after a local date.
+  --modified-before <DATE>          Modified on or before a local date.
+  --created-after <DATE>            Created on or after a local date.
+  --created-before <DATE>           Created on or before a local date.
+  --readonly                        Select read-only entries.
+  --check-locks                     Skip files blocked by sharing or lock
+                                    violations.
+
+6. CONTENT SEARCH, C++ FUNCTIONS AND CONTEXT
+  --content <TEXT>                  Count overlapping literal hits in decoded
+                                    files.
+  --content-regex <PATTERN>         Search each line with PCRE2.
+  --multiline                       Allow a regex to span line breaks.
+  --trigram-build <FILE>            Build a new ASCII trigram index for the
+                                    target.
+  --trigram-update <FILE>           Refresh and replace an existing index.
+  --trigram-use <FILE>              Verify an index for non-inverted literal
+                                    queries. Eligible text is case-sensitive
+                                    printable ASCII, 3..4096 characters.
+  --ignore-case                     Ignore case in content matching.
+  --and <TEXT>                      Require this literal in the same file. Up to
+                                    16 combined --and and --not tests.
+  --not <TEXT>                      Exclude files containing this literal.
+  --before-context <N>              Include 0..100 lines before each match.
+  --after-context <N>               Include 0..100 lines after each match.
+  --smart-case                      Lowercase queries ignore case. Uppercase
+                                    respects case. Explicit flags win.
+  --whole-word                      Require whole words for literals. Use
+                                    explicit boundaries in regex.
+  --invert                          Select files without a content match.
+  --binary                          Include known binary extensions, decoded
+                                    NULs and invalid text in content searches.
+                                    By default, skip executables, archives,
+                                    disk images, media, compiled files, fonts,
+                                    packaged documents and binary databases
+                                    before opening, even with explicit paths.
+                                    Probe up to 8 KiB for doc, xls, ppt, obj,
+                                    lib, pdb, bin, a, db and dat. Text still
+                                    receives full validation. Unknown suffixes
+                                    follow normal content checks.
+                                    No archive extraction or decompression.
+  --encoding <NAME>                 auto or windows-1250 through windows-1258.
+  --encoding-fallback <NAME>        none or windows-1250 through windows-1258.
+                                    Auto retries BOM-free legacy line text as
+                                    Windows-1252. Use none for strict decoding.
+  --max-content-size <SIZE>         Skip content files above this disk size.
+  --max-matches <N>                 Cap hits per file. Zero is unlimited.
+  --match-records                   Emit spans and captures in JSON or NDJSON.
+                                    Requires unlimited matches.
+  --matches                         Print path:line:column:text. Plain text
+                                    only, without context or match caps.
+  --duplicate-lines                 Report exact repeated lines within each
+                                    file.
+  --duplicate-line-positions        Include line numbers with --duplicate-lines
+                                    within the context budget.
+  --cpp-mode                        Inspect one C/C++ source file (16 MiB
+                                    maximum).
+  --read                            Read the decoded C/C++ source file.
+  --lines START:END                 With --read, display an inclusive line
+                                    range.
+  --symbols                         List definitions with location, kind and
+                                    qualified name.
+  --symbol <NAME>                   Extract a definition by short or qualified
+                                    name.
+  --functions-name --list           List detected function definition names.
+  --struct-name --list              List detected struct definition names.
+  --function-names --list           Alias for --functions-name --list.
+  --struct-names --list             Alias for --struct-name --list.
+  --function <NAME>                 Extract one function definition by name.
+  --struct <NAME>                   Extract one struct definition by name.
+  --line <N>                        Select a definition or, with --read, one
+                                    line.
+  --context <N>                     Show 1..100 lines on each side of hits.
+  --max-context-bytes <SIZE>        Retain 64 KiB..64 MiB. Default 4 MiB.
+  --context-line-bytes <SIZE>       Even UTF-16 bytes per line, 2 B..1 MiB.
+                                    Default 4096 B.
+
+7. REGEX RESOURCE LIMITS
+  --regex-match-limit <N>           Limit PCRE2 match operations.
+  --regex-depth-limit <N>           Limit PCRE2 recursion depth.
+  --regex-heap-limit <SIZE>         Limit PCRE2 match heap bytes.
+  --regex-heap-limit-kib <N>        Same limit in KiB.
+  --regex-timeout-ms <N>            Cooperative per-match deadline.
+  --regex-max-pattern <N>           Limit pattern UTF-16 units (1..4096).
+  --regex-max-pattern-bytes <SIZE>  Limit pattern UTF-16 bytes (even, 2..8192).
+  --regex-max-compiled <SIZE>       Limit compiled pattern bytes.
+  --regex-max-file <SIZE>           Optional source byte cap for text files.
+  --regex-max-subject <SIZE>        Optional decoded UTF-16 byte cap per file.
+  --regex-max-buffer <SIZE>         Limit working storage. Default 1 MiB.
+
+8. DUPLICATES AND HASHING
+  --duplicates                      Group byte-identical files.
+  --same-name                       Group files with the same name.
+  --same-size                       Group files with the same size.
+  --show-hash                       Include a digest in each file result.
+  --hash-algo <ALGO>                md5, sha1, sha256 (default) or sha512.
+
+9. EXECUTION AND SAFETY LIMITS
+  --threads <N>                     Set 1..32 workers. Automatic selection
+                                    uses up to 12 for parallel recursive text
+                                    search and up to 4 otherwise.
+  --timeout <DURATION>              Cooperative scan deadline, 1ms..24h.
+  --max-files <N>                   Cap eligible files. Zero disables the cap.
+  --max-results <N>                 Safety ceiling before paging. Default
+                                    100000. Further hits give status 5.
+  --max-queued-paths <N>            Bound pending paths. Default 100000.
+  --max-visited-paths <N>           Bound visited paths. Default 200000.
+  --max-report-buffer <SIZE>        Limit retained report bytes.
+  --max-save-list-buffer <SIZE>     Limit retained path-list bytes.
+  --strict                          Treat recoverable errors as fatal.
+  --fail-fast                       Stop after the first qualifying error.
+
+10. SHOWING RESULTS
+  --sort <FIELD>                    path (default), name, size, mtime, ctime
+                                    (creation), ext, depth or none.
+  --reverse                         Reverse sorted results.
+  --limit <N>                       Page size after sorting. Zero shows all.
+  --offset <N>                      Skip N sorted results.
+  --names                           Show basenames in text output.
+  --full-paths                      Show absolute paths and sort by path.
+  --relative                        Show paths relative to the target.
+  --count-only, --count             Print the number of results.
+  --total-size                      Sum matched file sizes.
+  --human                           Display human-readable sizes.
+  --summary                         Include scan statistics in the report.
+  --quiet                           Suppress ordinary text results.
+  --verbose                         Show additional text details.
+  --no-color                        Compatibility switch. Output is uncolored.
+
+11. FOR SCRIPTS AND AGENTS
+  --json                            Emit one JSON document.
+  --ndjson                          Emit newline-delimited JSON records.
+  --csv                             Emit CSV records.
+  --tsv                             Emit tab-separated records.
+  --markdown                        Emit a Markdown table.
+  --format <NAME>                   text, json, ndjson, csv, tsv, markdown.
+  --no-header                       Omit CSV/TSV column headings.
+  --null                            Use NUL-delimited paths for lists and raw
+                                    path output. Omit counting.
+  --output <FILE>                   Atomically create a new report file.
+
+12. HELP AND CONFIGURATION
+  --help                            Show this option menu.
+  --guide                           Print the complete embedded CLI guide.
+  --examples                        Show runnable examples for every switch.
+  --completion powershell           Print PowerShell completion code.
+  --config <FILE>                   Load configuration from a file.
+  --print-config                    Show effective configuration and exit.
+  --version                         Show the build version.
+
+CONFIGURATION AND COMBINATIONS
+  Priority from low to high: %APPDATA%\SEARCH\config.txt, .searchrc in the
+  working directory, --config FILE, then command-line options.
+  Use --print-config to inspect overrides. Choose one primary content mode.
+  Use --files-only or --folders. Content and duplicate groups require files.
+  For context, omit --invert, --count-only, --null, --matches and --quiet.
+  Match lines, context and detailed records retain up to 64 hits per file.
+  For streaming use --ndjson --sort none without grouping, hash display,
+  counting, paging, report files or saved lists. Check the final summary.
+  Choose one grouping mode or one index operation at a time.
+
+DISABLE SETTINGS
+  These switches remove a setting before parsing. A shared option group can
+  also be cleared. For example, --no-no-header cancels --no-header.
+  --no-recursive --no-hidden --no-files-only
+  --no-folders --no-empty --no-empty-folders
+  --no-readonly --no-follow-symlinks
+  --no-respect-gitignore --no-check-locks
+  --no-case-sensitive --no-ignore-case
+  --no-smart-case --no-whole-word --no-invert
+  --no-binary --no-match-records --no-matches
+  --no-duplicate-lines
+  --no-duplicate-line-positions --no-duplicates
+  --no-same-name --no-same-size --no-show-hash
+  --no-count-only --no-total-size --no-human
+  --no-summary --no-quiet --no-verbose --no-strict
+  --no-fail-fast --no-reverse --no-no-header
+  --no-null --no-names --no-relative --no-cpp-mode
+  --no-functions-name --no-function-names
+  --no-struct-name --no-struct-names --no-symbols
+  --no-list --no-read
+
+EXIT CODES
+  0  Results or a successful information or index operation.
+  1  No results.
+  2  Invalid arguments, configuration, pattern or ambiguous selector.
+  3  Fatal path, sandbox, output, index or strict error.
+  4  Incomplete scan with recoverable errors.
+  5  Resource limit, cancellation or deadline reached.
+
+Use --guide for details and --examples for commands grouped by task.

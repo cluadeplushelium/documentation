@@ -1,0 +1,169 @@
+TITAN DEV - Deep Code Graph, Impact, Security & AI Context Engine
+==================================================================
+
+DEV parses source repositories via a token-driven multi-language engine into
+live symbol, call, and dependency graphs, detects Tarjan cycles, potentially unused code,
+entry points, complexity hotspots, Type-2 clones, and CWE-tagged security sinks,
+slices exact code blocks, and builds token-budgeted repo maps & AI bundles.
+DEV reads source files without modifying them. Output and export options write reports.
+
+USAGE:
+  titan_dev [OPTIONS] [--] [PATH...]
+
+  Double-dash options only. Use -- to end options; everything after it is a path.
+  Default target: current directory (.). Directory scans are non-recursive unless --recursive or --max-depth is set.
+
+THE SMART WAY (3 steps):
+  1. Map & Audit    Run --repo-map, --metrics, --entrypoints, --cycles, or --security-audit to understand architecture and risk.
+  2. Trace Impact   Follow call chains with --call-graph, --callers, --callees, --refs, or --impact --hops 3.
+  3. Slice & Pack   Extract exact code with --symbol/--skeleton or build AI bundles via --bundle --max-tokens.
+
+QUICK EXAMPLES:
+  titan_dev --repo-map --max-tokens 3000 --recursive .\src
+  titan_dev --entrypoints --recursive .\src
+  titan_dev --outline --recursive --ext cpp,hpp .\src
+  titan_dev --file-summary --sort tokens --reverse --recursive .\src
+  titan_dev --symbol execute_args --signature-only .\src\engine\dev.cpp
+  titan_dev --around 80 --context 15 --line-number .\src\engine\dev.cpp
+  titan_dev --skeleton --strip-comments --strip-blank .\src\engine\dev.cpp
+  titan_dev --deps --dot --recursive .\src --output deps.dot
+  titan_dev --call-graph --mermaid --recursive .\src
+  titan_dev --callers execute_args --recursive .\src
+  titan_dev --impact parseArgs --hops 3 --recursive .\src
+  titan_dev --cycles --dead-code --recursive .\src --json
+  titan_dev --hotspots --min-complexity 8 --min-risk 30 --recursive .\src
+  titan_dev --security-audit --severity high --recursive .\src --json
+  titan_dev --bundle execute_args --hops 2 --max-tokens 3000 --pack-strategy relevance --recursive .\src
+
+LEGEND:
+  <VALUE>   A value you must provide.
+
+1. STRUCTURAL SLICING, READING & PATTERN SEARCH
+  --outline                 Show structural outline of declarations with line ranges
+  --read                    Read and emit file content or sliced regions
+  --symbol <VALUE>          Extract a named symbol (function, class, struct, method, etc.)
+  --lines <VALUE>           Slice explicit 1-based line ranges (e.g. 10-40)
+  --around <VALUE>          Center a reading window around a 1-based line number
+  --context <VALUE>         Context radius (lines before and after) for --around or matches
+  --head <VALUE>            Emit only the first N lines
+  --tail <VALUE>            Emit only the last N lines
+  --pattern <VALUE>         Filter lines/records matching literal text or Thompson NFA regex
+  --regex                   Interpret --pattern as a linear-time Thompson NFA regex (ReDoS-safe)
+  --case-sensitive          Enable case-sensitive matching for --pattern and --symbol
+  --body-only               Emit only the body of matched symbols (mutually exclusive with --signature-only/--skeleton)
+  --signature-only          Emit only declaration signatures of matched symbols
+  --skeleton                Emit compressed structural skeleton (declarations, imports, constants, ellipses)
+  --strip-comments          Remove comments from emitted code using language-aware syntax
+  --strip-blank             Remove blank lines from emitted code
+  --line-number             Include 1-based line numbers in sliced output
+  --file-summary            Show per-file breakdown (language, lines, symbols, max complexity, tokens, size)
+
+2. SYMBOL INVENTORY, GRAPHS & ARCHITECTURE MAPS
+  --symbols                 List all parsed symbols across scanned files
+  --kind <VALUE>            Filter symbols by kind (e.g. function, method, class, struct, enum, namespace)
+  --visibility <VALUE>      Filter symbols by visibility (public, private, protected, internal)
+  --imports                 Extract all token-verified import / include directives
+  --exports                 Extract all public / exported declarations
+  --deps                    Build and output the suffix-resolved file/module dependency graph
+  --call-graph              Build and output the deduplicated symbol-to-symbol call graph
+  --callers <VALUE>         Find all symbols that call <VALUE>
+  --callees <VALUE>         Find all symbols called by <VALUE>
+  --refs <VALUE>            Find all code-token references to <VALUE> (ignoring comments and strings)
+  --impact <VALUE>          Compute multi-hop transitive downstream impact radius of changing <VALUE>
+  --cycles                  Detect dependency cycles (or call cycles with --call-graph) via Tarjan SCC
+  --dead-code               Identify unreferenced private/internal functions and methods (zero struct/entrypoint noise)
+  --entrypoints             Identify program entry points and public root orchestrators ranked by fan-out
+  --repo-map                Generate a hub-ranked AI architecture repo map bounded by --max-tokens
+
+3. QUALITY, CWE SECURITY AUDIT & AI CONTEXT BUNDLING
+  --complexity              Compute cyclomatic, cognitive complexity and max nesting per function/method
+  --min-complexity <VALUE>  Filter complexity, hotspot, or outline results to cyclomatic >= <VALUE>
+  --min-risk <VALUE>        Filter --hotspots results to risk score >= <VALUE>
+  --hotspots                Rank high-risk complexity, nesting, length, and coupling hotspots
+  --long-functions <VALUE>  Flag functions whose length exceeds <VALUE> lines (>= 1)
+  --duplicates              Detect Type-2 structural code clones across functions and methods
+  --todos                   Extract word-boundary TODO, FIXME, HACK, BUG, NOTE, XXX, SECURITY comments
+  --security-audit          Token-aware CWE security audit (buffer, command, eval, XSS, SQLi, secrets, crypto)
+  --severity <VALUE>        Minimum severity for --security-audit: low, medium, high
+  --metrics                 Compute aggregate files, LOC/SLOC, comments, symbols, max complexity, and tokens
+  --diff-symbols <VALUE>    Compare current symbols against baseline file or directory <VALUE>
+  --bundle <VALUE>          Build a multi-hop graph-guided AI context bundle anchored at symbol <VALUE>
+  --max-tokens <VALUE>      Cap --bundle, --repo-map, or sliced output to an estimated LLM token budget
+  --hops <VALUE>            Graph traversal hop depth for --bundle and --impact (1 to 5)
+  --pack-strategy <VALUE>   Bundle packing strategy: relevance, breadth, depth, compact
+
+4. SCOPE, TRAVERSAL & FILE FILTERS
+  --recursive               Recursively scan subdirectories (default without this flag: direct children only)
+  --max-depth <VALUE>       Maximum folder recursion depth
+  --min-depth <VALUE>       Minimum folder recursion depth (must be <= --max-depth)
+  --exclude <VALUE>         Exclude files matching wildcard glob pattern
+  --exclude-dir <VALUE>     Exclude directories matching name or pattern
+  --respect-gitignore       Skip files and folders matched by .gitignore rules
+  --hidden                  Include hidden and system files and folders
+  --follow-symlinks         Follow symbolic links and junctions (protected by NTFS volume/file-ID cycle guard)
+  --glob <VALUE>            Include only files matching wildcard glob pattern (supports {a,b})
+  --ext <VALUE>             Include only files with specified extensions (e.g. cpp,hpp,py,ts,rs,go)
+  --exclude-ext <VALUE>     Skip files with specified extensions
+  --lang <VALUE>            Filter files by detected language (cpp, c, rust, go, python, js, ts, java, csharp, etc.)
+  --no-binary               Skip binary files cleanly
+  --no-default-ignore       Disable built-in default ignore list (.git, build, node_modules, dist, target, etc.)
+  --min-size <VALUE>        Include only files >= <VALUE> (e.g. 1KB, 5MB)
+  --max-size <VALUE>        Include only files <= <VALUE> (e.g. 5MB)
+  --newer-than <VALUE>      Include only files modified within duration (e.g. 10s, 24h, 7d)
+  --older-than <VALUE>      Include only files older than duration
+  --modified-after <VALUE>  Include only files modified after ISO date (YYYY-MM-DD)
+  --modified-before <VALUE> Include only files modified before ISO date (YYYY-MM-DD)
+
+5. EXECUTION CONTROL & PERFORMANCE
+  --summary                 Include concise summary totals
+  --quiet                   Suppress summary footers and non-essential diagnostic messages
+  --verbose                 Include scan diagnostics (files_scanned, binary_skipped, threads, elapsed_ms)
+  --strict                  Abort with exit code 2 on the first unreadable file or traversal error
+  --no-color                Disable ANSI colors
+  --fail-fast               Stop parallel scan immediately on first file read error
+  --timeout <VALUE>         Abort scan cleanly if elapsed time exceeds duration (e.g. 500ms, 10s)
+  --threads <VALUE>         Number of parallel worker threads (>= 1)
+  --mmap                    Use memory-mapped file I/O for fast large-file reading
+
+6. DISPLAY, SORTING & PAGINATION
+  --files-only              Emit only matching file paths
+  --names                   Display basenames only
+  --full-paths              Display absolute full paths
+  --relative                Display paths relative to the current working directory
+  --count-only              Output only the total record and edge count
+  --sort <VALUE>            Sort records numerically or alphabetically: name, path, file, size, mtime, lines, tokens, complexity, cyclomatic, cognitive, risk, calls, line, depth, count, nodes, nesting, max_complexity
+  --reverse                 Reverse record ordering
+  --limit <VALUE>           Return at most N records
+  --offset <VALUE>          Skip the first N records before emitting
+
+7. OUTPUT & GRAPH EXPORT FORMATS
+  --json                    Structured JSON envelope (mutually exclusive with other formats)
+  --ndjson                  Newline-delimited JSON (one JSON object per record)
+  --csv                     RFC 4180 CSV table output
+  --tsv                     Tab-separated values output
+  --markdown                Markdown formatted report/table
+  --mermaid                 Mermaid graph diagram for --deps or --call-graph
+  --dot                     Graphviz DOT graph (digraph titan_dev) for --deps or --call-graph
+  --no-header               Omit header row in --csv and --tsv output
+  --null                    Use NUL (\0) record separator
+  --output <VALUE>          Atomically write primary output to <VALUE>
+  --export-txt              Also write a timestamped plain-text report (dev_report_<target>_*.txt)
+  --export-md               Also write a timestamped Markdown report (dev_report_<target>_*.md)
+
+8. HELP & CONFIGURATION
+  --help                    Show this help screen
+  --guide                   Show concise developer and AI-agent guide
+  --examples                Show invocation examples covering all supported options
+  --completion <VALUE>      Generate shell tab-completion script (powershell, bash, zsh)
+  --config <VALUE>          Load default options from a key=value config file
+  --print-config            Print active effective configuration and exit
+
+EXIT CODES:
+  0  Success (analysis, graph, slice, or administrative output completed)
+  1  Zero matches found for query modes (--symbol, --pattern, --callers, --callees, --refs, --impact, --cycles, --dead-code, --entrypoints, --duplicates, --todos, --security-audit, --long-functions, --diff-symbols, --bundle)
+  2  Invalid arguments, conflicting options, timeout, unreadable target (--strict/--fail-fast), or I/O error
+
+RECOMMENDED AGENT WORKFLOW:
+  1. Map architecture first with --repo-map --max-tokens 3000 --recursive or --metrics --recursive --json
+  2. Trace exact relationships with --callers, --callees, --refs, or --impact --hops 3
+  3. Pack minimal context safely with --bundle <SYMBOL> --hops 2 --max-tokens 3000 --pack-strategy relevance --json

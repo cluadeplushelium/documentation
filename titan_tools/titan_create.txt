@@ -1,0 +1,162 @@
+TITAN CREATE
+Create files, folders, nested trees, and templated batches safely with preview, checksums and undo.
+Existing files are never overwritten unless you explicitly choose a conflict option.
+
+USAGE
+  titan create [OPTIONS] [--] <TARGET> [TARGET...]
+  All options use double-dash (--name). Use -- to end option parsing.
+
+THE SAFE WAY (3 steps)
+  1. Preview     Add --dry-run. Nothing is written; you see every planned action and conflict.
+  2. Run         Remove --dry-run and add --undo-log "create.undo.json" to record the batch.
+  3. Undo        If something is wrong: titan create --undo --undo-log "create.undo.json"
+                 (removes newly created items and restores snapshots of any modified files).
+
+QUICK EXAMPLES
+  Create nested folders and a file in one command:
+    titan create --parents "E:\Project\src\main.cpp"
+
+  Preview creating 10 numbered files with zero-padding:
+    titan create --number 10 --pad 3 --prefix --sep "_" --dry-run "chapter.txt"
+
+  Create a file with UTF-8 content and Windows line endings:
+    titan create --content "Hello\nWorld" --unescape --encoding utf8-bom --newline crlf "note.txt"
+
+  Clone a folder structure without copying file contents:
+    titan create --clone-tree "E:\TemplateRepo" --base "E:\NewRepo"
+
+  Create files from a CSV or JSON layout with SHA-256 checksums:
+    titan create --from-csv "files.csv" --parents --checksum sha256 --undo-log "undo.json"
+
+  Machine-readable preview (for scripts and agents):
+    titan create --number 5 --pad 2 --dry-run --json "item.json"
+
+LEGEND
+  <VALUE>   A value you must provide.
+  [!]       Risky option. Use only after a --dry-run.
+
+1. TARGETS, MODES AND PATHS
+  <TARGET...>               Files or folders to create (positional arguments).
+  --file                    Explicitly create files.
+  --structure <ROOT:LIST>   Create comma-separated subfolders under ROOT.
+  --dir                     Create folders instead of files (default creates files).
+  --parents                 Create any missing parent folders automatically.
+  --tree                    Enable nested hierarchy creation (implies --parents).
+  --base <DIR>              Resolve relative targets under this folder (blocks ".." escapes).
+  --relative                Display output paths relative to --base.
+  --max-depth <N>           Maximum nesting depth (0 = direct children only).
+  --count-per-dir <N>       Split generated items into subfolders of N items each.
+  --max-path <N>            Enforce a maximum resolved path length.
+  --long-paths              Enable Windows extended-length (\\?\) paths.
+  --from-dir <DIR>          Collect relative files and folders from this folder as targets.
+  --clone-tree <DIR>        Clone only the folder structure from this folder.
+
+2. INPUT SOURCES
+  --from-list <FILE>        Read targets line by line from a text file (UTF-8 or UTF-16).
+  --from-csv <FILE>         Load targets (and optional content or type) from a CSV file.
+  --from-json <FILE>        Load a list of targets or a nested tree from a JSON file.
+  --from-glob <PATTERN>     Collect targets matching a wildcard pattern (*, ?, **).
+  --list-sep <CHAR>         Delimiter character for --from-list and --from-csv.
+
+3. NUMBERING AND NAMING
+  --number <N>              Generate N numbered items (1..100000).
+  --prefix                  Place the sequence number before the name.
+  --suffix                  Place the sequence number after the stem, before the extension.
+  --infix                   Place the sequence number at {n}/{num} or in the middle.
+  --sep <STR>               Separator between name and number (default: " - "; "" allowed).
+  --pad <DIGITS>            Zero-padding width for numbers (0..18).
+  --start <N>               Starting number (default: 1).
+  --step <S>                Step between numbers (default: 1; negative allowed).
+  --end <N>                 Inclusive ending number (calculates count automatically).
+  --reverse                 Reverse the generated sequence order.
+  --template <FMT>          Build names with tokens: {stem}, {ext}, {num}, {date}, {time}, {uuid}, {rand}, {hash}.
+  --ext <EXT>               Force or append a file extension (e.g. .json).
+  --case <STYLE>            Convert filename case: lower, upper, title, keep.
+  --hash <ALGO>             Compute a hash for {hash} or stem suffix: md5, sha1, sha256.
+  --slug                    Convert filenames to lowercase ASCII slugs.
+  --max-length <N>          Shorten the filename stem to at most N characters (keeps extension).
+  --replace <OLD=NEW>       Replace text inside generated filenames (repeatable).
+  --sanitize                Clean illegal Windows characters instead of failing.
+
+4. CONTENT, ENCODING AND SIZE
+  --empty                   Create 0-byte empty files (default).
+  --content <TEXT>          Write literal UTF-8 text into created files.
+  --unescape                Interpret \n, \r, \t, \\ and \xHH inside --content.
+  --from-file <PATH>        Copy initial content from an existing template file (binary-safe).
+  --stdin                   Read initial content from standard input (binary-safe).
+  --encoding <ENC>          Text encoding: utf8, utf8-bom, utf16le, utf16be.
+  --newline <MODE>          Line ending style: auto, lf, crlf.
+  --var <KEY=VALUE>         Template variable expanded in names and text content (repeatable).
+  --repeat <N>              Repeat the content payload N times.
+  --size <SIZE>             Allocate files to an exact size (bytes, K, M, G).
+  --fill <BYTE>             Fill byte used with --size (e.g. 0xFF, 65, or a character).
+  --random-content          Fill files with random bytes (default 1K if --size is omitted).
+  --sparse                  Create true NTFS sparse files (requires --size).
+  --append [!]              Append payload to the end of an existing file.
+  --prepend [!]             Prepend payload to the start of an existing file.
+
+5. DATES, ATTRIBUTES AND WINDOWS LINKS
+  --tz <ZONE>               Timezone offset or name (e.g. +02:00, -05:00, UTC, CET).
+  --set-mtime <DATETIME>    Set last-modified time (ISO-8601, epoch, or now).
+  --set-ctime <DATETIME>    Set creation time (Windows NTFS).
+  --set-atime <DATETIME>    Set last-access time.
+  --preserve-times <FILE>   Copy created, accessed and modified times from a reference file.
+  --readonly                Set the Windows Read-Only attribute.
+  --hidden                  Set the Windows Hidden attribute.
+  --attrib <FLAGS>          Set or clear attributes (e.g. +R+H-A or readonly,hidden).
+  --hardlink <TARGET>       Create a hard link pointing to an existing file.
+  --junction <TARGET>       Create a Windows NTFS directory junction pointing to a folder.
+
+6. SAFETY, CONFLICTS AND UNDO
+  --dry-run                 Preview only. Writes zero files, reports, logs or journals.
+  --confirm                 Ask for confirmation before writing to disk.
+  --skip-existing           Leave existing targets untouched without failing.
+  --overwrite [!]           Atomically replace existing files.
+  --rename-existing         Rename an existing target out of the way, then create the new one.
+  --conflict-suffix <FMT>   Suffix used with --rename-existing (default: _{n}).
+  --backup                  Save a backup copy before --overwrite, --append or --prepend.
+  --backup-dir <DIR>        Folder where backup files are stored.
+  --backup-suffix <STR>     Suffix for backup files (default: .orig).
+  --force [!]               Override safety size caps (100 MiB/file, 512 MiB/batch) and warnings.
+  --atomic                  Roll back the whole batch if any item fails mid-run.
+  --undo-log <FILE>         Use a new journal path. Recovery requires the same Windows account.
+  --undo                    Verify and reverse a batch. Add --dry-run for preview.
+  --checksum <ALGO>         Compute and record file checksums: md5, sha1, sha256, crc32.
+  --lock                    Hold an exclusive advisory lock during execution.
+  --temp-dir <DIR>          Custom folder for atomic staging files and undo snapshots.
+
+7. EXECUTION AND LIMITS
+  --parallel <N>            Run creation across N worker threads (1..64).
+  --limit <N>               Process at most the first N targets.
+  --retry <N>               Retry transient I/O errors up to N times (0..50).
+  --fail-fast               Stop the batch immediately on the first failure.
+  --timeout <SEC>           Abort execution if elapsed time exceeds SEC seconds.
+
+8. OUTPUT AND REPORTING (FOR SCRIPTS AND AGENTS)
+  --quiet                   Show errors only.
+  --verbose                 Show detailed status, bytes and checksums per item.
+  --summary                 Include total bytes and elapsed time in the summary.
+  --print-paths             Print created or affected paths one per line.
+  --null                    Separate printed paths with NUL bytes for safe piping.
+  --csv                     Emit comma-separated rows.
+  --tsv                     Emit tab-separated rows.
+  --markdown                Emit a Markdown table.
+  --no-header               Suppress tabular headers.
+  --ndjson                  Emit one JSON object per result line.
+  --json                    Emit a structured TITAN JSON envelope.
+  --output <FILE>           Write a full report (.json, .csv, .md or .txt).
+  --log <FILE>              Append timestamped log entries to a file.
+  --no-color                Disable ANSI colors.
+  --progress                Show a live progress bar on stderr.
+  Exit codes: 0 = success, 1 = runtime/item failure, 2 = invalid arguments or safety guard.
+  Recommended: --dry-run --json to inspect conflicts first, then --atomic --undo-log <FILE>.
+
+9. HELP, CONFIGURATION AND PROFILES
+  --help                    Show this menu.
+  --guide                   Show the complete guide for power users and AI agents.
+  --examples                Show more ready-to-use examples.
+  --completion <SHELL>      Generate a PowerShell tab-completion script (powershell).
+  --config <FILE>           Load default options from a JSON or key=value file.
+  --print-config            Show the active effective configuration and exit.
+  --profile <NAME>          Load a saved named preset profile.
+  --save-profile <NAME>     Save the current options as a named preset profile.

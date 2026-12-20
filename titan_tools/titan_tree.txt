@@ -1,0 +1,168 @@
+TITAN TREE
+Show a folder as a tree, with sizes, line counts and AI token estimates.
+TREE is read-only: it never changes, moves or deletes anything.
+
+USAGE
+  titan tree [DIR] [OPTIONS]
+  All options use double-dash (--name). Use -- to end option parsing.
+  Default folder: the current folder.
+
+THE SMART WAY (3 steps)
+  1. Look        Start small: --max-depth 2 shows the top of the structure.
+  2. Refine      Add filters, then --prune to hide empty branches and --collapse to shorten chains.
+  3. Share       Export for people (--export-md) or for AI agents (--tokens, --json, --flat).
+
+QUICK EXAMPLES
+  The top two levels of a project:
+    titan tree "E:\Project" --max-depth 2
+
+  Sizes next to every file and folder, readable:
+    titan tree "E:\Work" --sizes --dir-sizes --human
+
+  A code project: line counts and token estimates, hiding empty branches:
+    titan tree "E:\Project" --dev-files --lines --tokens --prune
+
+  Only the statistics: largest files and breakdown by extension:
+    titan tree "E:\Project" --only-summary --top-largest 10 --by-ext --human
+
+  Compare a folder with its backup:
+    titan tree "E:\Work" --diff "G:\Backup\Work"
+
+  Plain list of paths without tree lines (for scripts):
+    titan tree "E:\Docs" --flat --relative
+
+  Tree that can be pasted anywhere (no special characters):
+    titan tree "E:\Docs" --ascii --max-depth 3
+
+  Save a Markdown report:
+    titan tree "E:\Docs" --sizes --human --export-md
+
+  Machine-readable results (for scripts and agents):
+    titan tree "E:\Docs" --json
+
+LEGEND
+  <VALUE>   A value you must provide.
+
+1. WHAT TO SHOW: TARGETS AND SCOPE
+  [DIR]                     Folder to show (a positional argument, not an option).
+  --max-depth <N>           Go down at most N folder levels.
+  --min-depth <N>           Ignore items above folder level N.
+  --files-only              Show files only.
+  --folders                 Show folders only.
+  --empty-folders           Show empty folders only.
+  --hidden                  Include hidden, dot and system entries.
+  --follow-symlinks         Go into symbolic links and junctions (safe against loops).
+  --respect-gitignore       Skip anything matched by .gitignore rules.
+  --no-default-ignore       Also show folders that are hidden by default (build, node_modules, dist, __pycache__, target).
+  --no-binary               Skip binary files (detected by a NUL-byte scan).
+  --exclude <P1,P2,...>     Skip files and folders matching these patterns.
+  --exclude-dir <D1,D2,...> Skip folders matching these names or patterns.
+
+2. WHAT TO SHOW: FILTER BY NAME
+  --ext <E1,E2,...>         Only these extensions, e.g. "json,txt".
+  --exclude-ext <E1,E2,...> Skip these extensions.
+  --glob <PATTERN>          Only entries matching a wildcard. Can be repeated.
+  --regex <PATTERN>         Only names matching a regular expression (linear-time).
+  --case-sensitive          Make glob and regex matching case-sensitive.
+
+3. WHAT TO SHOW: FILTER BY TYPE
+  --text-files              Text and log files.
+  --doc-files               Office and document files.
+  --image-files             Raster and vector images.
+  --audio-files             Audio files.
+  --video-files             Video files.
+  --dev-files               Source code and development files.
+  --config-files            Structured configuration files.
+  --archive-files           Compressed archives and containers.
+  --executable-files        Programs and libraries.
+  --font-files              Font files.
+  --database-files          Local database files.
+
+4. WHAT TO SHOW: FILTER BY SIZE AND DATE
+  --min-size <SIZE>         At least this big (B, KB, MB, GB, TB).
+  --max-size <SIZE>         At most this big.
+  --newer-than <AGE>        Changed within the last period (e.g. 30s, 10m, 12h, 7d).
+  --older-than <AGE>        Not changed for more than this period.
+  --modified-after <DATE>   Changed on or after this date (YYYY-MM-DD).
+  --modified-before <DATE>  Changed before this date (YYYY-MM-DD).
+  --created-after <DATE>    Created on or after this date (YYYY-MM-DD).
+  --created-before <DATE>   Created before this date (YYYY-MM-DD).
+
+5. WHAT TO SHOW: FILTER BY STATE
+  --empty                   Zero-byte files and empty folders only.
+  --readonly                Read-only entries only.
+  --system-files            Entries with the Windows System attribute only.
+  --reparse-points          Symbolic links and NTFS junctions only.
+  --broken-links            Dangling symbolic links and junctions only.
+  --long-paths              Entries with paths near or over 260 characters only.
+
+6. TREE APPEARANCE
+  --ascii                   Use ASCII connectors (|-- and `--) instead of Unicode.
+  --no-indent               Leave out the tree connectors and indentation.
+  --icons                   Show a category badge next to files and folders.
+  --dirs-first              List folders before files at every level.
+  --files-first             List files before folders at every level.
+  --prune                   Hide folders that have no matching entries.
+  --collapse                Join single-child folder chains on one line (a/b/c/).
+  --max-children <N>        Cut off folders that contain more than N children.
+  --flat                    Print a flat list of matched paths, without tree lines.
+
+7. DETAILS NEXT TO ENTRIES
+  --sizes                   Show file sizes.
+  --dir-sizes               Show the cumulative size of every folder (including subfolders).
+  --dates                   Show last-modified times.
+  --perms                   Show attribute flags: R (read-only), H (hidden), S (system), L (link).
+  --lines                   Show line counts for text and code files.
+  --tokens                  Show estimated LLM token counts (useful for AI agents).
+  --hash                    Show a cryptographic hash for every file.
+  --hash-algo <ALGO>        Hash method: md5, sha1, sha256 (default), sha512, blake3.
+
+8. SUMMARY, COUNTS AND COMPARISON
+  --summary                 Print a compact statistical summary after the tree.
+  --only-summary            Print only the summary block, without the tree.
+  --top-largest <N>         Show the N largest files in the summary.
+  --by-ext                  Add a count and size breakdown per extension.
+  --diff <PATH>             Compare the structure with another folder.
+  --count-only, --count     Print only the total number of matched entries.
+  --total-size              Print only the total size of matched files.
+
+9. SHOWING RESULTS
+  --names                   Show names only.
+  --full-paths              Show complete resolved paths.
+  --relative                Show paths relative to the target folder.
+  --sort <FIELD>            Order entries inside each folder: name, path, size, mtime, ctime, ext, depth.
+  --reverse                 Reverse the order.
+  --limit <N>               Show at most N entries.
+  --offset <N>              Skip the first N entries.
+  --human                   Show sizes as KB, MB, GB.
+  --time-format <FORMAT>    Timestamp style: iso (default), local, epoch.
+  --no-color                Disable colors.
+  --quiet                   Hide the summary footer and other non-essential output.
+  --verbose                 Show detailed warnings.
+
+10. LIMITS AND STRICTNESS
+  --timeout <DURATION>      Maximum traversal time (e.g. 500ms, 10s).
+  --strict                  Fail immediately on the first access error.
+  --fail-fast               Stop the traversal at the first read error.
+
+11. SAVE AND EXPORT, FOR SCRIPTS AND AGENTS
+  --json                    Structured JSON result.
+  --ndjson                  One JSON object per line (good for streaming).
+  --csv                     Output as CSV (RFC 4180).
+  --tsv                     Output as tab-separated values.
+  --markdown                Output as a Markdown table.
+  --no-header               Leave out the header row in CSV, TSV and Markdown.
+  --null                    Separate paths with NUL bytes for safe piping.
+  --output <FILE>           Write the output to a file safely (atomic write).
+  --export-txt              Save the tree to tree_report_<dir>_HH-MM-SS_DD_MM_YYYY.txt.
+  --export-md               Save a Markdown report to tree_report_<dir>_HH-MM-SS_DD_MM_YYYY.md.
+  Exit codes: 0 = success, 1 = strict or runtime error, 2 = invalid arguments.
+  Recommended: --only-summary or --count-only first, then --json once the filters are right.
+
+12. HELP AND CONFIGURATION
+  --help                    Show this menu.
+  --guide                   Show the complete guide for power users and AI agents.
+  --examples                Show more ready-to-use examples.
+  --completion <SHELL>      Generate a PowerShell tab-completion script.
+  --config <FILE>           Load saved defaults from a file.
+  --print-config            Show the active effective configuration and exit.

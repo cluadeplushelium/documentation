@@ -1,0 +1,213 @@
+TITAN TEXT
+
+USAGE
+  titan_text [OPTIONS] <TARGET...>
+
+THE SAFE WAY
+  1. Preview   titan_text --trim --in-place --dry-run --diff notes.txt
+  2. Run       titan_text --trim --in-place --backup-ext .bak --journal run.json notes.txt
+  3. Undo      titan_text --undo run.json
+  Edits preview by default. Use --in-place to change an original or --output-dir for new files.
+
+QUICK EXAMPLES
+  titan_text --read notes.txt --line-numbers
+  titan_text --stats --word-frequency notes.txt
+  titan_text --list-files --text-files --full-paths --sort-file-names E:\Text-files
+  titan_text --find "error" --context 2 app.log
+  titan_text --trim-end --collapse-blank-lines --dry-run --diff notes.txt
+  titan_text --replace "color" "colour" --ignore-case --output-dir E:\Fixed notes.txt
+  titan_text --to-encoding utf-8 --line-endings crlf --in-place --backup-ext .bak notes.txt
+  titan_text --undo run.json
+
+LEGEND
+  <VALUE>  needs a value        [!]  risky option
+
+1. INPUT AND OUTPUT
+  --read                      Show the file content.
+  --line-numbers              Show a number before every line, e.g. "line 01 | text".
+  --write <TEXT>              Replace working text. Changing the original requires --in-place [!].
+  --create-file <FILE>        Create a new file.
+  --content <TEXT>            Content of the new file, used with --create-file.
+  --in-place [!]              Change the files directly. Use with --backup-ext to keep a copy.
+  --output-dir <DIR>          Write results here and leave the originals unchanged.
+
+2. FILES IN THE SAME FOLDER (no subfolders)
+  --list-files                List the files in the target folder.
+  --text-files                Text and log files only.
+  --ext <E1,E2,...>           Only these extensions, e.g. "txt,md".
+  --exclude-ext <E1,E2,...>   Skip these extensions.
+  --glob <PATTERN>            Only names matching a wildcard. Can be repeated.
+  --exclude <P1,P2,...>       Skip names matching these patterns.
+  --empty                     Zero-byte files only.
+  --encoding-is <NAME>        Only files with this encoding.
+  --line-endings-are <STYLE>  Only files with these line endings: lf, crlf, cr.
+  --names                     Show names only.
+  --full-paths                Show complete paths.
+  --relative                  Show paths relative to the target folder.
+  --file-size                 Show sizes as KB, MB, GB.
+  --total-size                Show the total size of the listed files.
+  --count                     Show only how many files match.
+  --sort-file-names           Sort file names from A to Z.
+  --sort-files <FIELD>        Order files by: size, mtime, ext.
+  --reverse-file-names        Reverse the order of the file list (Z to A).
+
+3. INSPECT (read-only)
+  --stats                     Show lines, words, characters and bytes.
+  --file-details              Show size, dates, encoding and line endings.
+  --detect-encoding           Show the detected encoding and line endings.
+  --check                     Report mixed line endings, trailing spaces, BOM and invalid encoding.
+  --count-lines               Count the lines.
+  --count-words               Count the words.
+  --count-chars               Count the characters.
+  --count-text <TEXT>         Count how many times this text appears.
+  --longest-line              Show the longest line and its number.
+  --word-frequency            Show the most common words.
+  --find-duplicates           Show lines that appear more than once.
+  --goto-line <N>             Show only line N.
+  --hex-dump <N>              Show the first N bytes as hex.
+  --hash <ALGO>               Show a file hash: md5, sha1, sha256.
+  --compare-with <FILE>       Show the differences against another file.
+
+4. FIND AND EXTRACT (read-only)
+  --find <TEXT>               List the lines that contain this text.
+  --find-regex <PAT>          List the lines that match a regex.
+  --find-count                Show only the number of matches.
+  --find-first <N>            Return at most N matches per file.
+  --context <N>               Lines to show around every match.
+  --invert                    Show the lines that do not match.
+  --emails                    Extract email addresses.
+  --urls                      Extract web links.
+  --phone-numbers             Extract phone numbers. Alias: --mobile-numbers.
+  --dates                     Extract dates.
+  --numbers                   Extract numbers.
+  --hex-colors <N>            Extract hex colors with N digits: 3, 6 or 8.
+  --extract-regex <PAT>       Extract text matching a regex.
+  --extract-between <A> <B>   Extract the text between two markers.
+  --unique                    Remove repeated results.
+
+5. CONVERT
+  --from-encoding <NAME>      Encoding of the input (default: auto-detect), e.g. utf-8, utf-16, windows-1256.
+  --to-encoding <NAME>        Convert to utf-8, utf-8-bom, utf-16le, utf-16be, windows-1256, windows-1252.
+  --line-endings <STYLE>      Convert line endings: lf, crlf, cr.
+  --strip-bom                 Remove the byte order mark.
+  --ensure-final-newline      Make sure the file ends with a line break.
+  --base64-encode             Encode the text as Base64.
+  --base64-decode             Decode Base64 text.
+  --binary [!]                Allow binary input for hash, hex-dump, file-details and detection only.
+
+6. CLEANUP
+  --trim                      Remove spaces at the start and end of every line.
+  --trim-start                Remove spaces at the start of every line.
+  --trim-end                  Remove spaces at the end of every line.
+  --collapse-spaces           Replace runs of spaces inside lines with one space.
+  --tabs-to-spaces <N>        Replace each tab with N spaces.
+  --indent <N>                Add N spaces at the start of every line.
+  --unindent <N>              Remove up to N spaces from the start of every line.
+  --remove-blank-lines        Delete all blank lines.
+  --collapse-blank-lines      Replace runs of blank lines with one blank line.
+  --remove-control-chars      Remove invisible control characters.
+  --remove-zero-width         Remove zero-width and hidden characters.
+  --remove-html-tags          Remove HTML tags.
+  --decode-html-entities      Turn &amp; and similar into real characters.
+  --straighten-quotes         Turn curly quotes into plain quotes.
+  --strip-diacritics          Remove accents and Arabic tashkeel.
+  --remove-tatweel            Remove the Arabic tatweel.
+  --normalize-arabic          Unify Arabic letter forms (alef, yeh, teh marbuta).
+  --normalize-digits <STYLE>  Convert digits: latin, arabic-indic.
+  --case <STYLE>              Change letter case: upper, lower, title, sentence, swap.
+
+7. REPLACE AND REMOVE (matching options also apply to FIND)
+  --replace <PAT> <REP>       Replace literal text.
+  --replace-regex <PAT> <REP> Replace a regex match; $1, $2 are capture groups.
+  --replace-first             Replace only the first match in each file.
+  --remove <TEXT>             Remove literal text.
+  --remove-regex <PAT>        Remove text matching a regex.
+  --case-sensitive            Make matching case-sensitive.
+  --ignore-case               Ignore upper/lower case.
+  --whole-word                Match whole words only.
+
+8. LINE OPERATIONS
+  --sort-lines                Sort the lines. Alias: --sort.
+  --sort-lines-by <MODE>      Sort order: alpha, alpha-case, numeric, length, natural.
+  --reverse-lines             Reverse the order of the lines.
+  --unique-lines              Remove duplicate lines.
+  --number-lines              Write line numbers into the file content.
+  --keep-lines <TEXT>         Keep only the lines that contain this text.
+  --drop-lines <TEXT>         Delete the lines that contain this text.
+  --head <N>                  Keep only the first N lines.
+  --tail <N>                  Keep only the last N lines.
+  --lines <A-B>               Keep only lines A to B.
+  --prefix-lines <TEXT>       Add text at the start of every line.
+  --suffix-lines <TEXT>       Add text at the end of every line.
+  --join-lines <SEP>          Join all lines into one line.
+  --wrap <N>                  Wrap long lines at N characters.
+  --append-line <TEXT>        Add a new line at the end of the file.
+  --insert-line <N> <TEXT>    Insert a new line before line N.
+  --add-to-line <N> <TEXT>    Add text to the end of line N.
+  --edit-line <N> <TEXT>      Replace the content of line N.
+  --remove-line <N>           Delete line N or a range like 3-8. Alias: --delete-line.
+  --copy-line <N>             Copy line N or a range to another place.
+  --move-line <N>             Move line N or a range to another place.
+  --to-line <N>               Destination before which to copy or move lines.
+  --insert-from <FILE>        Insert the content of another file.
+  --at-line <N>               Line where --insert-from places the content.
+
+9. COLUMNS
+  --delimiter <CHAR>          Column separator for the options below.
+  --cut-columns <LIST>        Keep only these columns, e.g. 1,3,5-7.
+  --drop-columns <LIST>       Delete these columns.
+
+10. SPLIT AND MERGE
+  --split-by <CHAR>           Split each file at this separator.
+  --split-lines <N>           Split each file into parts of N lines.
+  --split-size <SIZE>         Split each file into parts of this size (e.g. 50MB).
+  --merge <FILE>              Join all matched files into one file.
+
+11. SAFETY
+  --dry-run                   Preview only. Changes nothing.
+  --diff                      Show the changes line by line, before and after.
+  --confirm                   Ask before writing.
+  --check-locks               Skip files that are open in another program.
+  --keep-timestamps           Keep the original modified date.
+  --force [!]                 Skip the confirmation prompt and warnings.
+
+12. RELIABILITY AND UNDO
+  --backup-ext <EXT>          Keep a copy of every changed file with this suffix (e.g. .bak).
+  --backup-dir <DIR>          Folder where those backups are kept.
+  --verify                    Confirm every written file is valid and complete.
+  --atomic                    Write each file completely or not at all.
+  --journal <FILE>            Record every operation so the run can be undone.
+  --undo <JOURNAL>            Restore the files changed by a previous run.
+  --rollback-on-error         If anything fails, restore every file already changed.
+  --fail-fast                 Stop at the first error.
+
+13. SPEED AND LIMITS
+  --timeout <DURATION>        Limit execution time, e.g. 500ms, 10s or 2m.
+  --threads <N>               Number of parallel workers.
+  --max-bytes <SIZE>          Stop after processing this much data (e.g. 500MB).
+  --limit <N>                 Process only the first N files.
+
+14. SHOWING RESULTS
+  --json                   Output one JSON result.
+  --csv                    Output results as CSV.
+  --markdown               Output a Markdown table.
+  --no-header                 Leave out the header row in CSV and Markdown output.
+  --report <FILE>             Write the report to a file instead of the screen.
+  --summary                   Print a short summary at the end.
+  --quiet                     Show errors only.
+  --verbose                   Show details for every file.
+  --no-color                  Disable colors.
+
+15. HELP AND CONFIG
+  --version                   Print the program version.
+  --help                      Show this menu.
+  --guide                     Show the complete guide for power users and AI agents.
+  --examples                  Show more ready-to-use examples.
+  --completion <SHELL>        Print a PowerShell tab-completion script.
+  --config <FILE>             Load default options from a file.
+  --print-config              Show the active configuration and exit.
+
+EXIT CODES
+  0  success
+  1  runtime error
+  2  invalid arguments

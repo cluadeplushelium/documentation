@@ -1,0 +1,143 @@
+TITAN COMPARE
+Compare two files or two folders with unified/word diffs, byte checks, hashes, move detection and clean reports.
+COMPARE is read-only: it never changes, moves or deletes your compared files or folders.
+
+USAGE
+  titan compare [OPTIONS] [--] <LEFT> <RIGHT>
+  titan compare [OPTIONS] --left <PATH> --right <PATH>
+  All options use double-dash (--name). Use -- to end option parsing.
+  Pass two files to compare their contents, or two folders to compare their trees.
+
+THE SMART WAY (3 steps)
+  1. Verdict     Add --only-summary or --brief first to see totals and whether targets differ.
+  2. Inspect     Refine with --by, --only, --detect-moves, --show-diff, --word-diff, or --bytes.
+  3. Export      Save clean reports for people (--export-md) or scripts and agents (--json, --csv).
+
+QUICK EXAMPLES
+  Unified diff between two files (ignoring Windows vs Unix line endings):
+    titan compare --ignore-eol "old.cpp" "new.cpp"
+
+  Inline word-level diff between two text files:
+    titan compare --word-diff --color "v1.txt" "v2.txt"
+
+  Side-by-side comparison with 50-character columns:
+    titan compare --side-by-side --width 50 "v1.txt" "v2.txt"
+
+  Fast summary of added/removed lines and similarity percentage:
+    titan compare --stat "v1.txt" "v2.txt"
+
+  Exact byte-by-byte check on two binary files (show up to 10 differing bytes):
+    titan compare --bytes --max-diffs 10 "build1.bin" "build2.bin"
+
+  Compare a project folder against its backup and detect moved/renamed files:
+    titan compare --recursive --detect-moves --exclude-dir ".git,build" --summary --left "E:\Work" --right "G:\Backup\Work"
+
+  Fast backup check on a USB/FAT drive (2-second timestamp tolerance):
+    titan compare --recursive --by quick --time-tolerance 2s --only-summary --by-ext --human "E:\Work" "F:\USB_Backup"
+
+  Show only files newer on the left side or changed with capped diffs:
+    titan compare --recursive --only newer-left --show-diff --max-diff-lines 40 "E:\v1" "E:\v2"
+
+  Export a timestamped Markdown report or JSON for scripts and agents:
+    titan compare --recursive --human --export-md "E:\Work" "G:\Backup\Work"
+    titan compare --recursive --detect-moves --json "E:\v1" "E:\v2"
+
+LEGEND
+  <VALUE>   A value you must provide.
+
+1. TARGETS AND COMPARISON MODES
+  <LEFT> <RIGHT>            Two files or two folders to compare (positional arguments).
+  --left <PATH>             Left file or folder (named alternative to positional <LEFT>).
+  --right <PATH>            Right file or folder (named alternative to positional <RIGHT>).
+  --by <MODE>               Folder comparison strategy: content (default), hash, quick (size+mtime), size, mtime.
+  --unified                 Show unified diff format for text files (default).
+  --side-by-side            Show a two-column line-by-line comparison.
+  --word-diff               Highlight changed words inline as [-old-]{+new+} inside changed lines.
+  --width <N>               Column width per side for --side-by-side (default: 60, range: 10..300).
+  --context <N>             Number of unchanged context lines around each diff hunk (default: 3).
+  --max-diff-lines <N>      Cap diff output to at most N lines per file (0 = unlimited).
+  --bytes                   Compare files byte by byte (ideal for binary files).
+  --max-diffs <N>           Max differing byte offsets to show with --bytes (default: 1; 0 = up to 1000).
+  --hash                    Compare files by cryptographic digest and display both hashes.
+  --hash-algo <ALGO>        Digest method for --hash and --by hash: md5, sha1, sha256 (default), sha512.
+  --stat                    Show line counts, added/removed lines, byte delta and similarity %.
+  --brief                   Print only a short verdict (identical or differ), without full diffs.
+
+2. TEXT NORMALIZATION AND PRECISION
+  --ignore-case             Ignore letter case differences in text content comparisons.
+  --ignore-case-names       Treat folder filenames differing only by case (Readme.md vs README.md) as the same entry.
+  --ignore-whitespace       Ignore leading, trailing and repeated spaces or tabs.
+  --ignore-blank-lines      Ignore empty or whitespace-only lines.
+  --ignore-eol              Ignore CRLF (Windows) vs LF (Unix) line ending differences.
+  --ignore-bom              Ignore a leading UTF-8 BOM (EF BB BF) when comparing text.
+  --time-tolerance <DUR>    Ignore small timestamp differences (e.g. 2s, 500ms for FAT/USB drives).
+  --compare-attrs           Also compare Windows file attributes (R, H, S, A) in folder mode.
+  --detect-moves            Match a left-only file with a right-only file of identical content at another path.
+  --no-binary               Skip binary files (NUL-byte scan) during folder comparisons.
+
+3. FOLDER SCOPE AND FILTERS
+  --recursive               Compare subdirectories recursively (default checks top level only).
+  --max-depth <N>           Go down at most N folder levels.
+  --min-depth <N>           Skip entries shallower than N folder levels.
+  --hidden                  Include hidden, dot and system files and folders.
+  --follow-symlinks         Follow symbolic links and junctions (safe against directory loops).
+  --respect-gitignore       Skip entries matched by .gitignore rules in each folder.
+  --ext <E1,E2,...>         Compare only these extensions, e.g. "cpp,hpp" or "*.json".
+  --exclude-ext <E1,E2,...> Skip files with these extensions.
+  --glob <PATTERN>          Compare only paths matching a wildcard (repeatable; supports {a,b}).
+  --exclude <P1,P2,...>     Skip files or relative paths matching these patterns.
+  --exclude-dir <D1,D2,...> Skip folders matching these names or patterns.
+  --min-size <SIZE>         Only compare files at least this big (B, KB, MB, GB, TB).
+  --max-size <SIZE>         Only compare files at most this big.
+
+4. FOLDER RESULT FILTERS AND DIFF DISPLAY
+  --only <STATE>            Filter by state (repeatable/comma): same, changed, different, left-only, right-only, newer-left, newer-right, moved.
+  --only-left               Show only files present in <LEFT> and missing in <RIGHT>.
+  --only-right              Show only files present in <RIGHT> and missing in <LEFT>.
+  --only-changed            Show only files present in both folders whose contents differ.
+  --only-same               Show only files present in both folders that are identical.
+  --show-diff               Also print the diff for every changed file in folder mode.
+  --size-only               Shortcut for --by size (compare folder files by byte size only).
+  --mtime                   Treat files with different modification times as changed (honors --time-tolerance).
+
+5. SUMMARY, SORTING, DISPLAY AND LIMITS
+  --summary                 Print a compact statistical summary block after the results.
+  --only-summary            Print only the summary block without listing individual entries.
+  --by-ext                  Include a per-extension breakdown of differences in the summary.
+  --top-largest <N>         Show the N largest differing files in the summary.
+  --total-size              Print only the total left, right and delta byte sizes.
+  --count-only, --count     Print only the number of differing (or selected) entries.
+  --sort <FIELD>            Order folder results by: path (default), status, size, left-size, right-size.
+  --reverse                 Reverse the sort order.
+  --limit <N>               Show at most N folder entries.
+  --offset <N>              Skip the first N folder entries.
+  --human                   Format sizes as KB, MB, GB.
+  --color                   Force ANSI colors for +/- diff lines and inline word diffs.
+  --no-color                Disable ANSI colors.
+  --quiet                   Suppress normal output (rely on exit code).
+  --verbose                 Show extra details (hashes, byte deltas, attributes and skipped warnings).
+  --threads <N>             Number of parallel worker threads for folder comparisons (1..32).
+  --strict                  Fail with exit code 2 on any unreadable file or access error.
+  --timeout <DURATION>      Maximum run time before aborting (e.g. 500ms, 10s).
+  --fail-on-diff            Return exit code 3 instead of 1 when differences are found.
+
+6. EXPORT, SCRIPTS AND AGENTS
+  --json                    Emit a structured TITAN JSON envelope.
+  --ndjson                  Emit one JSON object per compared item per line.
+  --csv                     Export comparison results as RFC 4180 CSV.
+  --tsv                     Export comparison results as tab-separated values.
+  --markdown                Output a GitHub-flavored Markdown comparison table.
+  --no-header               Omit the header row in CSV, TSV and Markdown output.
+  --output <FILE>           Write output safely to a file (atomic write).
+  --export-txt              Save report to compare_report_<left>_vs_<right>_HH-MM-SS_DD_MM_YYYY.txt.
+  --export-md               Save report to compare_report_<left>_vs_<right>_HH-MM-SS_DD_MM_YYYY.md.
+  Exit codes: 0 = identical, 1 = differences found (3 with --fail-on-diff), 2 = invalid arguments, timeout or error.
+  Recommended: --only-summary --json first, then --only changed --show-diff --max-diff-lines 40 to inspect details.
+
+7. HELP AND CONFIGURATION
+  --help                    Show this menu.
+  --guide                   Show the complete guide for power users and AI agents.
+  --examples                Show more ready-to-use examples.
+  --completion <SHELL>      Generate a completion script: powershell, bash, zsh.
+  --config <FILE>           Load default options from a key=value config file (UTF-8 / BOM).
+  --print-config            Show the active effective configuration and exit.

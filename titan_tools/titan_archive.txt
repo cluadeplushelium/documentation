@@ -1,0 +1,49 @@
+TITAN Archive Engine
+
+USAGE:
+  titan archive --create <ARCHIVE> [OPTIONS] SRC [SRC...]
+  titan archive --extract <ARCHIVE> --to-dir <DIR> [OPTIONS]
+  titan archive --list <ARCHIVE> [OPTIONS]
+  titan archive --test <ARCHIVE> [OPTIONS]
+  titan archive [COMMAND] [OPTIONS] <ARCHIVE> [FILES...] (legacy)
+
+COMMANDS:
+  list, ls              List contents and metadata of an archive
+  extract               Extract archive files to destination
+  create                Create a new archive (ZIP/ZIP64, TAR, GZIP, TAR.GZ, ZST, TAR.ZST)
+  test, verify          Verify archive integrity and block CRC-32
+  detect                Detect archive format and magic signature
+  caps, --capabilities  Display format capability registry
+
+OPTIONS:
+  --output, --to-dir <DIR>  Extraction destination directory
+  --level <0-9>         Compression level (0=Stored, 1=Fast, 6=Default, 9=Max)
+  --method <NAME>       Create method: store (ZIP/TAR), deflate (ZIP/GZIP/TAR.GZ), zstd (ZSTD/TAR.ZST)
+  --format <FMT>        Force format (zip, tar, gzip, targz, zst, tarzst, 7z, rar, rar5)
+                        Aliases: tar.gz, tgz, tar-gz, tar.zst, tar-zst. Unknown names are an error.
+  --zip64               Write ZIP64 extended headers even for small archives
+  --no-overwrite        Skip extracting files that already exist on disk
+  --overwrite           Replace an existing output archive or extracted file
+  --from-list <FILE>    Add source paths from a UTF-8 text file
+  --max-total-size <N>  Maximum unpacked size (B, KB, MB, GB, TB)
+  --max-files <N>       Maximum number of archive entries
+  --max-ratio <N>       Refuse extraction if expanded bytes exceed N times archive size
+  --max-bytes <N>       Limit total source or extracted bytes (B, KB, MB, GB, TB)
+  --safe-paths          Enforce safe extraction paths (always enabled)
+  --protected-guard     Refuse writes to protected system locations (default)
+  --no-protected-guard  Disable the protected-location guard
+  --verify              Verify before extract or after create
+  --sort <FIELD>        Sort list by name, path, size, mtime, or ext
+  --reverse             Reverse list order
+  --limit <N>           Show at most N list entries
+  --offset <N>          Skip the first N list entries
+  --names               Show only archive entry names
+  --count-only, --count Show only the entry count
+  --total-size          Show only the total unpacked size
+  --human               Use readable size units in list output
+  --dry-run             Preview extraction/creation without writing to disk
+  --json                Output full structured JSON results (errors included)
+  --quiet               Suppress non-essential progress output
+  --help                Show this help
+  Single-dash options are not supported
+  --                    End of options (remaining arguments are file names)

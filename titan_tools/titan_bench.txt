@@ -1,0 +1,102 @@
+TITAN BENCH 2.0.4
+Measure and compare commands with your own permissions.
+
+USAGE
+  titan_bench [OPTIONS] [--] <command1> [command2 ...]
+  Quote each command separately. Single-dash options are rejected.
+
+THE SMART WAY
+  1. Preview commands and hooks with --dry-run.
+  2. Try --runs 3 and check exit codes.
+  3. Measure with fixed or adaptive runs, then export.
+
+QUICK EXAMPLES
+  titan_bench --dry-run --param T=1,2 "echo {T}"
+  titan_bench --warmup 1 --runs 3 "ver"
+  titan_bench --name first --name second --sort mean "ver" "echo hello"
+  titan_bench --shell none --metrics time,cpu,memory "cmd.exe /d /c ver"
+  titan_bench --save-baseline base.json "ver"
+  titan_bench --compare-baseline base.json --fail-on-regression 10 "ver"
+  titan_bench --json --output result.json "ver"
+
+
+1. WHAT TO MEASURE
+  --name <LABEL>                 Custom display name for a command. Can be repeated, one per command.
+  --env <KEY=VAL>                Set or override an environment variable for the commands. Can be repeated.
+  --cwd <DIR>                    Folder in which the commands run.
+  --input <FILE>                 Send this file to the commands as standard input.
+
+2. SHELL
+  --shell <MODE>                 How commands are executed: cmd (default), pwsh, none.
+
+3. RUNS AND TIMING
+  --warmup <N>                   Warmup runs before timing (default: 0).
+  --runs <N>                     Exact number of timed runs per command.
+  --min-runs <N>                 Minimum timed runs in adaptive mode (default: 10).
+  --max-runs <N>                 Maximum timed runs in adaptive mode.
+  --max-time <DURATION>          Stop measuring a command after this total time in adaptive mode (e.g. 30s).
+  --timeout <MS>                 Time limit for a single run, in milliseconds (0 = no limit).
+  --priority <LEVEL>             Process priority for more stable timing: idle, below-normal, normal, above-normal, high.
+  --affinity <MASK>              Limit the commands to specific processor cores (hexadecimal mask).
+
+4. FAILURES
+  --ignore-failure               Continue even if a command exits with an error or times out.
+  --expect-exit <N>              The exit code that means success (default: 0).
+  --fail-fast                    Stop at the first command that fails.
+
+5. HOOKS (COMMANDS AROUND THE MEASURED COMMAND)
+  --setup <CMD>                  Run once before each benchmark case begins.
+  --prepare <CMD>                Run before every single run (warmup and timed).
+  --cleanup <CMD>                Run after every single run (warmup and timed).
+  --conclude <CMD>               Run once after each benchmark case finishes.
+
+6. PARAMETER SWEEPS
+  --param <NAME=v1,v2,...>       Run the command once for each listed value; use {NAME} inside the command.
+  --param-range <NAME=a:b:s>     Run the command for a numeric range (start:end:step); use {NAME} inside the command.
+
+7. COMMAND OUTPUT
+  --command-output <MODE>        What to do with the commands' own output: discard (default), show, or a file path.
+
+8. WHAT TO REPORT
+  --metrics <LIST>               Measurements to collect: time, cpu, memory (default: time).
+  --unit <UNIT>                  Time unit: auto, us, ms, s.
+  --precision <N>                Digits after the decimal point.
+  --outliers                     Flag runs that are much slower or faster than the rest.
+  --system-info                  Include the computer details (CPU, memory, system) in the report.
+
+9. COMPARING
+  --reference <N>                Show every command relative to command number N (default: the fastest).
+  --save-baseline <FILE>         Save the results to a file for later comparison.
+  --compare-baseline <FILE>      Compare the results with a saved baseline.
+  --fail-on-regression <PERCENT> Exit with code 3 if a command is slower than the baseline by more than this percent.
+
+10. SAFETY
+  --dry-run                      Show what would run. Executes nothing.
+  --confirm                      Ask before executing.
+
+11. SHOWING RESULTS
+  --sort <ORDER>                 Order the result rows: none (default), mean, median, min, max, name.
+  --reverse                      Reverse the order.
+  --verbose                      Print detailed per-run information to stderr.
+  --quiet                        Show errors and the final result only.
+  --no-color                     Disable colors.
+
+12. EXPORT AND SCRIPTS
+  --json                         Output structured JSON.
+  --ndjson                       Output one JSON object per run (good for streaming).
+  --export-json <FILE>           Save the full results as JSON.
+  --export-markdown <FILE>       Save the summary comparison table as Markdown.
+  --export-csv <FILE>            Save the full statistics as CSV.
+  --output <FILE>                Write the main output (text or JSON) to a file.
+
+13. HELP AND CONFIGURATION
+  --help                         Show this help and exit.
+  --guide                        Show the complete guide for power users and AI agents.
+  --examples                     Show more ready-to-use examples.
+  --completion <SHELL>           Print a PowerShell tab-completion script.
+  --config <FILE>                Load default options from a file.
+  --print-config                 Show the active configuration and exit.
+  --version                      Show the version and exit.
+
+Exit codes are 0 for success, 1 for runtime errors, 2 for invalid arguments and 3 for regression.
+Use --guide for defaults, limits and configuration. Preview commands before running them.

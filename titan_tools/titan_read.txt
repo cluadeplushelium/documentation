@@ -1,0 +1,731 @@
+TITAN READ - Smart Code Reader, Analyzer & AI Context Builder
+=============================================================
+
+READ inspects source code, logs, configs, and binary headers with precision
+line slicing, structural outlines, symbol extraction, call and dependency graphs,
+cycle detection, complexity hotspots, code clones, CWE-tagged security audit,
+token-budget caps, linear-time NFA filtering, and encoding diagnostics.
+Input files are read-only. Output and export options write to disk. Choose a separate destination.
+
+USAGE:
+  titan_read [OPTIONS] [--] <PATH>...
+  titan_read --stdin [OPTIONS]
+
+  Double-dash options only. Use -- to end options; everything after it is a path.
+  Directory scans are non-recursive unless --recursive or --max-depth is set.
+  Strict limit per input: 2 MiB (2,097,152 bytes), including BOM and line endings.
+  Larger files are rejected before reading, even for slices, hex, counts and analysis.
+  Streams of unknown length stop at the first excess byte. Size errors exit with code 2.
+  Resource limits: 768 MiB per Windows process. Buffered file reports have a 32 MiB estimated budget.
+  Plain console reports stream per file. Check exit status before using a partial stream.
+  Regex filters, counting and redaction share 128 patterns, 4096 bytes each, 65536 bytes combined.
+  Default safety cap: 2,000 lines / 1 MB output (adjust with --limit and --max-bytes).
+
+THE SMART WAY (4 steps):
+  1. Map first      Run --overview, --stats, --outline, or --repo-map to see size, tokens, and symbols.
+  2. Read precisely Slice with --lines 120-180, --around 145 --context 15, or --symbol <NAME>.
+  3. Trace & audit  Follow --callers, --callees, --refs, --impact, then check --cycles, --hotspots, --security-audit.
+  4. Pack & export  Build --bundle <NAME> --max-tokens 3000, or export clean --json/--markdown.
+
+SUPPORTED STATEMENT KINDS (use the names recognized by the selected language):
+    if, else-if, else, for, foreach, while, do, switch, case, default,
+    try, catch, finally, throw, return, break, continue, goto,
+    lambda, await, yield, assert, defer, with, match, loop
+  Range-based loops use 'for'. Use 'await' for co_await and 'yield' for co_yield.
+  static_assert has no dedicated statement kind. Use --find "static_assert" for literal text.
+  Replace example paths and symbol names with ones in your project.
+
+QUICK EXAMPLES:
+  titan_read --file-report file.txt
+  titan_read --file-report file.txt --json
+  titan_read --file-report file.txt --human-readable
+  titan_read --file-report notes.txt --output report.txt
+  titan_read --file-report notes.txt --export-md --report-dir .\reports
+  titan_read --file-report huge.log --large-file
+  titan_read --file-report .\docs --recursive --ext txt,md
+  titan_read --file-report .\src --recursive --ext cpp,hpp --summary
+
+  titan_read notes.txt --count-lines --count-words --count-chars
+  titan_read notes.txt --count-by ext --count-lines
+  titan_read notes.txt --count-this foo --word
+  titan_read app.log --count-lines --find ERROR
+  titan_read huge.log --large-file --count-lines
+  titan_read app.cpp --find "static_assert"
+  titan_read file.txt --new-line-by ';'
+  titan_read src\main.cpp --overview
+  titan_read src\main.cpp --outline --outline-depth 2
+  titan_read src\main.cpp --symbol execute --line-numbers
+  titan_read src\main.cpp --symbol execute --signature-only
+  titan_read src\main.cpp --around 142 --context 15 --line-numbers
+  titan_read src\main.cpp --lines 1-60,200-240 --compact
+  titan_read app.log --tail 50 --find "ERROR" --ignore-case --context 3
+  titan_read .\src --recursive --ext cpp,hpp --todos --line-numbers
+  titan_read .\src --recursive --repo-map --max-tokens 3000
+  titan_read .\src --recursive --entrypoints
+  titan_read .\src --recursive --callers execute
+  titan_read .\src --recursive --impact parseArgs --hops 3
+  titan_read .\src --recursive --deps --mermaid
+  titan_read .\src --recursive --cycles --dead-code --json
+  titan_read .\src --recursive --hotspots --min-complexity 8 --min-risk 30
+  titan_read .\src --recursive --security-audit --severity high --json
+  titan_read .\src --recursive --bundle execute --hops 2 --max-tokens 3000 --pack-strategy relevance
+  titan_read data.bin --hex --byte-offset 0 --byte-length 256
+  titan_read huge.cpp --lines 1-500 --max-tokens 1500 --truncate 160 --json
+
+QUICK EXAMPLES FOR CPP DEVELOPERS (Part:11):
+  titan_read --stmt-list if --cpp-in call_function src\main.cpp
+  titan_read --stmt-list if --cpp-depth 4 --recursive .\src
+  titan_read --stmt-block if "const TiValue* fv" --stmt-chain src\main.cpp
+  titan_read --cpp-ifdefs src\main.cpp
+  titan_read --cpp-if _WIN32 src\main.cpp
+  titan_read --cpp-define _WIN32 --cpp-define NDEBUG src\main.cpp
+  titan_read --cpp-define _WIN32 --cpp-undef DEBUG src\main.cpp
+  titan_read --cpp-macros --recursive .\src
+  titan_read --cpp-guards --recursive .\include
+  titan_read --cpp-compile-db build\compile_commands.json --cpp-std c++20 src\main.cpp
+  titan_read --cpp-include-path .\include --cpp-decl-def execute_args --recursive .\src
+  titan_read --cpp-namespaces --recursive .\src
+  titan_read --cpp-classes --recursive .\src
+  titan_read --cpp-bases TiValue --recursive .\src
+  titan_read --cpp-methods TiValue --recursive .\src
+  titan_read --cpp-members TiValue --recursive .\src
+  titan_read --cpp-virtual --recursive .\src
+  titan_read --cpp-overloads call_function --recursive .\src
+  titan_read --cpp-decl-def execute_args --recursive .\src
+  titan_read --cpp-templates --recursive .\include
+  titan_read --cpp-specializations hash --recursive .\include
+  titan_read --cpp-enums --recursive .\src
+  titan_read --cpp-aliases --recursive .\src
+  titan_read --cpp-operators --recursive .\src
+  titan_read --cpp-constexpr --recursive .\src
+  titan_read --cpp-lambdas --cpp-in execute_args src\engine\main.cpp
+  titan_read --cpp-exceptions --recursive .\src
+  titan_read --cpp-api include\engine.hpp --max-tokens 1500
+  titan_read --cpp-audit raw-new,c-cast,missing-override --recursive .\src
+  titan_read --cpp-audit unsafe-c-functions,magic-numbers --recursive .\src --json
+  titan_read --cpp-rule-of-five --recursive .\src
+
+QUICK EXAMPLES FOR JAVASCRIPT DEVELOPERS (Part:12):
+  titan_read --js-exports --recursive .\src
+  titan_read --js-imports-graph --recursive .\src --mermaid
+  titan_read --js-async --recursive .\src --ext js,ts
+  titan_read --js-promises --recursive .\src
+  titan_read --js-callbacks --stmt-depth 3 --recursive .\src
+  titan_read --js-closures app.js
+  titan_read --js-classes --recursive .\src
+  titan_read --js-arrows app.js --stmt-in handleClick
+  titan_read --js-events --recursive .\src
+  titan_read --js-jsx --recursive .\src --ext jsx,tsx
+  titan_read --js-hooks --recursive .\src --ext jsx,tsx
+  titan_read --js-dynamic --recursive .\src
+  titan_read --js-audit var-usage,loose-equality,innerHTML --recursive .\src
+  titan_read --js-audit floating-promise,prototype-pollution --recursive .\src --json
+  titan_read --ts-types --recursive .\src --ext ts,tsx
+  titan_read --ts-any --recursive .\src --ext ts,tsx --count-only
+
+QUICK EXAMPLES FOR PYTHON DEVELOPERS (Part:13):
+  titan_read --py-classes --recursive .\src
+  titan_read --py-dataclasses --recursive .\src
+  titan_read --py-decorators --recursive .\src
+  titan_read --py-async --recursive .\src
+  titan_read --py-generators app.py
+  titan_read --py-comprehensions --recursive .\src
+  titan_read --py-dunder models.py
+  titan_read --py-main app.py
+  titan_read --py-globals --recursive .\src
+  titan_read --py-unused-imports --recursive .\src --json
+  titan_read --py-star-imports --recursive .\src
+  titan_read --py-untyped --recursive .\src --count-only
+  titan_read --py-types --recursive .\src
+  titan_read --py-env --recursive .\src
+  titan_read --py-subprocess --recursive .\src
+  titan_read --py-audit bare-except,mutable-default --recursive .\src
+  titan_read --py-audit eval,exec,pickle,shell-true --recursive .\src --json
+  titan_read --stmt-list try --stmt-in main app.py
+  titan_read --stmt-block with "open(" app.py
+  titan_read --symbol parse_args --line-numbers app.py
+
+QUICK EXAMPLES FOR RUST DEVELOPERS (Part:14):
+  titan_read --rs-structs --recursive .\src
+  titan_read --rs-enums --recursive .\src
+  titan_read --rs-traits --recursive .\src
+  titan_read --rs-impls Parser --recursive .\src
+  titan_read --rs-generics --recursive .\src
+  titan_read --rs-lifetimes src\lib.rs
+  titan_read --rs-derives --recursive .\src
+  titan_read --rs-attrs must_use --recursive .\src
+  titan_read --rs-mods --recursive .\src
+  titan_read --rs-uses --recursive .\src
+  titan_read --rs-pub src\lib.rs --max-tokens 1500
+  titan_read --rs-macros --recursive .\src
+  titan_read --rs-async --recursive .\src
+  titan_read --rs-unsafe --recursive .\src
+  titan_read --rs-ffi --recursive .\src
+  titan_read --rs-errors --recursive .\src
+  titan_read --rs-match --recursive .\src
+  titan_read --rs-unwrap --recursive .\src --count-only
+  titan_read --rs-clones --recursive .\src
+  titan_read --rs-cfg --recursive .\src
+  titan_read --rs-tests --recursive .\src
+  titan_read --rs-features Cargo.toml
+  titan_read --rs-deps Cargo.toml --json
+  titan_read --rs-audit unwrap,expect,panic --recursive .\src
+  titan_read --rs-audit unsafe-no-safety-comment,transmute --recursive .\src --json
+  titan_read --stmt-list match --stmt-in parse_args src\main.rs
+  titan_read --symbol parse_args --line-numbers src\main.rs
+
+QUICK EXAMPLES FOR CSS DEVELOPERS (Part:15):
+  titan_read --css-selectors --recursive .\styles --ext css,scss
+  titan_read --css-rules ".button" --recursive .\styles
+  titan_read --css-properties z-index --recursive .\styles
+  titan_read --css-vars styles\theme.css
+  titan_read --css-var-usage --primary-color --recursive .\styles
+  titan_read --css-unused-vars --recursive .\styles
+  titan_read --css-media --recursive .\styles
+  titan_read --css-container --recursive .\styles
+  titan_read --css-layers styles\main.css
+  titan_read --css-keyframes --recursive .\styles
+  titan_read --css-fonts --recursive .\styles
+  titan_read --css-colors --recursive .\styles --sort-by count
+  titan_read --css-units --recursive .\styles
+  titan_read --css-z-index --recursive .\styles
+  titan_read --css-layout --recursive .\styles
+  titan_read --css-imports --recursive .\styles
+  titan_read --css-nesting --recursive .\styles --ext scss
+  titan_read --css-mixins --recursive .\styles --ext scss,less
+  titan_read --css-specificity --recursive .\styles --limit 20
+  titan_read --css-important --recursive .\styles --count-only
+  titan_read --css-duplicates --recursive .\styles
+  titan_read --css-overridden styles\main.css
+  titan_read --css-empty --recursive .\styles
+  titan_read --css-vendor --recursive .\styles
+  titan_read --css-stats --recursive .\styles --human
+  titan_read --css-audit important,id-selector,magic-numbers --recursive .\styles
+  titan_read --css-audit outline-none,px-font-size --recursive .\styles --json
+
+QUICK EXAMPLES FOR HTML DEVELOPERS (Part:16):
+  titan_read --html-tree index.html --limit 30
+  titan_read --html-select "nav a.active" index.html
+  titan_read --html-tags --recursive .\public --ext html
+  titan_read --html-tag form index.html
+  titan_read --html-attrs aria-label --recursive .\public
+  titan_read --html-ids index.html
+  titan_read --html-classes --recursive .\public --sort-by count
+  titan_read --html-data --recursive .\public
+  titan_read --html-headings index.html
+  titan_read --html-landmarks index.html
+  titan_read --html-aria --recursive .\public
+  titan_read --html-links --recursive .\public --json
+  titan_read --html-images --recursive .\public
+  titan_read --html-forms index.html
+  titan_read --html-inputs index.html
+  titan_read --html-tables --recursive .\public
+  titan_read --html-iframes --recursive .\public
+  titan_read --html-scripts --recursive .\public
+  titan_read --html-styles --recursive .\public
+  titan_read --html-meta --recursive .\public
+  titan_read --html-resources index.html
+  titan_read --html-inline-handlers --recursive .\public
+  titan_read --html-inline-styles --recursive .\public --count-only
+  titan_read --html-comments index.html
+  titan_read --html-templates --recursive .\src --ext html,vue
+  titan_read --html-text index.html --max-tokens 1500
+  titan_read --html-stats --recursive .\public --human
+  titan_read --html-validate --recursive .\public
+  titan_read --html-audit missing-alt,missing-label,duplicate-id --recursive .\public
+  titan_read --html-audit missing-doctype,missing-lang,missing-viewport --recursive .\public --json
+
+QUICK EXAMPLES FOR C# DEVELOPERS (Part:17):
+  titan_read --cs-namespaces --recursive .\src
+  titan_read --cs-classes --recursive .\src --ext cs
+  titan_read --cs-interfaces --recursive .\src
+  titan_read --cs-records --recursive .\src
+  titan_read --cs-enums --recursive .\src
+  titan_read --cs-methods OrderService --recursive .\src
+  titan_read --cs-properties Customer --recursive .\src
+  titan_read --cs-fields Customer --recursive .\src
+  titan_read --cs-events --recursive .\src
+  titan_read --cs-generics --recursive .\src
+  titan_read --cs-extensions --recursive .\src
+  titan_read --cs-partial --recursive .\src
+  titan_read --cs-attributes Obsolete --recursive .\src
+  titan_read --cs-usings Program.cs
+  titan_read --cs-unused-usings --recursive .\src
+  titan_read --cs-async --recursive .\src
+  titan_read --cs-linq --recursive .\src
+  titan_read --cs-lambdas --stmt-in ProcessOrder src\OrderService.cs
+  titan_read --cs-nullable --recursive .\src --count-only
+  titan_read --cs-di --recursive .\src
+  titan_read --cs-endpoints --recursive .\src
+  titan_read --cs-tests --recursive .\tests
+  titan_read --cs-disposable --recursive .\src
+  titan_read --cs-reflection --recursive .\src
+  titan_read --cs-unsafe --recursive .\src
+  titan_read --cs-exceptions --recursive .\src
+  titan_read --cs-csproj --recursive . --ext csproj --json
+  titan_read --cs-audit async-void,blocking-on-async --recursive .\src
+  titan_read --cs-audit empty-catch,sql-concat,hardcoded-connection-string --recursive .\src --json
+  titan_read --stmt-list try --stmt-in SaveAsync src\OrderService.cs
+  titan_read --symbol ProcessOrder --line-numbers src\OrderService.cs
+
+QUICK EXAMPLES FOR ALL LANGUAGES (Part:18):
+  titan_read --stmt-list if --stmt-in call_function src\main.cpp
+  titan_read --stmt-block if "const TiValue* fv" --stmt-chain src\main.cpp
+  titan_read --stmt-list catch --stmt-empty --recursive .\src
+  titan_read --stmt-list if --stmt-depth 4 --stmt-parents src\main.cpp
+  titan_read --stmt-count --recursive .\src --sort-by count
+  titan_read --stmt-list if --stmt-in fetchData app.js
+  titan_read --stmt-block try "await fetch" app.js
+  titan_read --stmt-list match src\main.rs
+  titan_read --symbol render --line-numbers component.jsx
+
+LEGEND:
+  <VALUE>   A value you must provide. Brackets mark optional parts.
+  Quote separators in PowerShell, especially ';'. Use a separate file for --output.
+
+01. TARGETS & LINE / BYTE SLICING
+  --stdin                   Read and decode bytes from standard input (alias: -)
+  --stdin-paths             Read target paths from standard input
+  --file-list <FILE>        Read target paths from a text file, one per line
+  --lines <SPEC>            Read specific lines/ranges (e.g. 10, 20-50, 100-120, -20)
+  --head <N>                Read only the first N lines
+  --tail <N>                Read only the last N lines
+  --from <LINE>             Start reading at 1-based line number (combine with --limit)
+  --around <LINE>           Center a reading window around LINE (radius set by --context, default: 10)
+  --between <START> <END>   Read from the first line containing START to the next line containing END
+  --from-match <TEXT>       Start reading at the first line containing TEXT
+  --until-match <TEXT>      Stop reading at the first line containing TEXT
+  --follow                  Watch appends for 5 minutes by default (24 h maximum, 2 MiB appended). Timeout exits 2
+  --large-file              Stream regular files within the same 2 MiB file limit. Run indexed analysis separately from streaming counts.
+  --byte-offset <SIZE>      Start byte offset for --hex (B, KB, MB, GB)
+  --byte-length <SIZE>      Maximum byte count for --hex (default: 256 bytes)
+  --encoding <ENC>          Force input decoding: auto (default), utf8, utf16le, utf16be, ansi
+
+02. CODE STRUCTURE & SYMBOL EXTRACTION
+  --outline                 Show structural map (functions, classes, structs, headings, keys) with line ranges
+  --outline-depth <N>       Maximum nesting depth for --outline
+  --overview                One-call digest: stats + outline + imports + todos
+  --file-summary            Per-file breakdown (language, lines, symbols, max complexity, tokens, size)
+  --symbol <NAME>           Extract the full body of a named function, class, struct, method, or Markdown heading
+  --signature-only          With --symbol: emit only declaration signatures
+  --body-only               With --symbol: emit only the body (exclusive with --signature-only/--skeleton)
+  --skeleton                Compressed structure: declarations, imports, constants, ellipses
+  --docs <NAME>             Show the comment block attached to a named symbol
+  --symbols                 List all symbols with kind, visibility, line range, and size
+  --kind <LIST>             Filter symbols by kind: function, method, class, struct, enum, namespace, heading, key
+  --visibility <LIST>       Filter symbols by visibility: public, private, protected, internal
+  --imports                 Extract all token-verified #include, import, using, require, and package directives
+  --exports                 Extract all public / exported declarations
+  --todos                   Extract TODO, FIXME, HACK, BUG, NOTE, XXX, and SECURITY annotations
+  --lang <LANG>             Force or filter language (cpp, c, py, js, ts, cs, go, rs, java, json, md, ...)
+
+03. GRAPHS, TRACING & ARCHITECTURE MAPS
+  --repo-map                Hub-ranked AI architecture map bounded by --max-tokens
+  --entrypoints             Program entry points and root orchestrators ranked by fan-out
+  --deps                    Suffix-resolved file/module dependency graph
+  --call-graph              Deduplicated symbol-to-symbol call graph
+  --callers <NAME>          Find all symbols that call NAME
+  --callees <NAME>          Find all symbols called by NAME
+  --refs <NAME>             Find all code-token references to NAME (ignoring comments and strings)
+  --impact <NAME>           Multi-hop downstream impact radius of changing NAME
+  --hops <N>                Graph traversal depth for --impact and --bundle (1 to 5)
+  --cycles                  Detect dependency cycles (or call cycles with --call-graph) via Tarjan SCC
+  --dead-code               Unreferenced private/internal functions and methods
+  --diff-symbols <PATH>     Compare current symbols against a baseline file or folder
+
+04. QUALITY, SECURITY & AI BUNDLING
+  --metrics                 Files, LOC/SLOC, comments, blanks, symbols, longest line, max nesting, max complexity, tokens
+  --complexity              Cyclomatic, cognitive complexity, and max nesting per function/method
+  --min-complexity <N>      Keep results with cyclomatic complexity >= N
+  --hotspots                Rank high-risk complexity, nesting, length, and coupling hotspots
+  --min-risk <N>            Keep --hotspots results with risk score >= N
+  --long-functions <N>      Flag functions longer than N lines
+  --clones                  Detect Type-2 structural code clones across functions and methods
+  --security-audit          Token-aware CWE audit (buffer, command, eval, XSS, SQLi, secrets, crypto)
+  --severity <LEVEL>        Minimum severity for --security-audit: low, medium, high
+  --bundle <NAME>           Graph-guided AI context bundle anchored at symbol NAME
+  --pack-strategy <MODE>    Bundle packing: relevance, breadth, depth, compact
+
+05. FILE DIAGNOSTICS & EXTRACTION
+  --file-report             Full scan report with SHA-256, blank and extra lines, whitespace, duplicates and findings
+  --stats                   Encoding, BOM, EOL style, line breakdown, LLM token estimate, and SHA-256
+  --hex                     16-byte-per-row hexadecimal + ASCII dump
+  --magic                   Detect file type from magic bytes
+  --entropy                 Shannon entropy per file or per block
+  --strings <N>             Extract printable strings of at least N characters from binary files
+  --urls                    Extract all URLs
+  --emails                  Extract all email addresses
+  --ips                     Extract all IPv4 and IPv6 addresses
+  --secrets                 Quick scan for likely API keys, tokens, and passwords (values masked)
+
+06. SEARCH, CONTEXT & LINE FILTERS
+  --find <TEXT>             Keep only lines containing literal text (repeatable)
+  --find-file <FILE>        Load --find patterns from a file, one per line
+  --regex <PATTERN>         Keep lines matching an NFA expression (repeatable)
+  --fuzzy <TEXT>            Approximate match with typo tolerance
+  --distance <N>            Maximum edit distance for --fuzzy (default: 2)
+  --ignore-case             Case-insensitive matching for --find, --regex, --fuzzy, and --symbol
+  --word                    Match whole words only
+  --invert                  Keep lines that do NOT match
+  --all-of                  Keep lines (or blocks) matching all --find/--regex patterns
+  --paragraph               Treat blank-line separated blocks as records
+  --only-matching           Output only the matched substrings
+  --capture <N>             Output only capture group N of --regex
+  --column                  Show the column number of each match
+  --max-matches <N>         Stop at N matches per file (N extracted values in numeric mode)
+  --before <N>              Context lines before each match
+  --after <N>               Context lines after each match
+  --context <N>             Context lines before and after each match (or radius for --around)
+  --filter <LIST>           Line filters: blank, nonblank, comments, nocomments, code, ascii, nonascii
+  --length <SPEC>           Keep lines whose length matches range (e.g. 10-120, 80-, -40)
+  --files-with-matches      Print only names of files that contain a match
+  --files-without-match     Print only names of files that contain no match
+
+07. TRANSFORMS, TOKEN BUDGET & AGGREGATION
+  --max-tokens <N>          Stop cleanly at an estimated LLM token budget (also caps --repo-map and --bundle)
+  --max-bytes <SIZE>        Limit record text bytes. Working memory and formatting have separate costs.
+  --chunk-tokens <N>        Split output into chunks of about N tokens
+  --chunk <K>               Return only chunk number K
+  --cursor <TOKEN>          Continue from the cursor printed by a previous read
+  --budget-report           Show estimated tokens and bytes per file before output
+  --truncate <N>            Keep 4 to 100000 characters per line and append ... when shortened
+  --compact                 Token-saving preset: --strip-comments + --squeeze-blank + --trim
+  --strip-comments          Remove comments using language-aware syntax
+  --strip-blank             Remove all blank lines
+  --squeeze-blank           Collapse consecutive blank lines into one
+  --trim                    Trim leading and trailing spaces/tabs
+  --dedent                  Remove common leading indentation
+  --expand-tabs <N>         Show tabs as N spaces
+  --wrap <N>                Wrap long lines at N characters
+  --redact <REGEX>          Mask text matching REGEX in output
+  --mask-secrets            Mask detected secrets in output
+  --show-whitespace         Visualize tabs as "->" and trailing spaces as middle dots
+  --show-eol                Visualize line endings ([CRLF], [LF], [CR], [EOF])
+  --upper                   Convert output text to UPPERCASE
+  --lower                   Convert output text to lowercase
+  --title                   Convert output text to Title Case
+  --unique                  Deduplicate lines (keep first occurrence)
+  --duplicates              Show only lines appearing more than once
+  --top <N>                 Keep only the N most frequent lines (with --counts)
+  --histogram               Frequency bar chart of line values
+  --numbers                 Extract numeric values and compute count, sum, min, max, and average
+  --fields <SPEC>           Select columns by index from delimited lines (e.g. 1,3-5)
+  --delimiter <STR>         Field delimiter for --fields (default: tab)
+  --sort <MODE>             Sort output lines: asc, desc, natural, length, count
+  --reverse                 Reverse the order of output lines or records
+  --sep <STR>               Record separator (supports \n, \t, \0; default: \n)
+  --new-line-by <TEXT>      Start a new display line after each literal delimiter in normal text mode
+
+08. COUNTS
+  --counts                  Show match or occurrence counts
+  --count-lines             Count lines after filtering, including blank lines when selected
+  --count-nonblank          Lines with non-whitespace text
+  --count-blank             Empty or whitespace-only lines
+  --count-unique            Distinct lines (A,A,B = 2)
+  --count-duplicates        Distinct lines seen 2+ times (A,A,B = 1)
+  --count-chars             Unicode code points excluding line endings
+  --count-comments          Comment-only lines (language-aware)
+  --count-words             Runs of non-whitespace characters
+  --count-this <TEXT>       Occurrences of nonempty literal text. Add --word for whole words
+  --count-regex <PATTERN>   Regex occurrences including empty matches (x* can match empty text)
+  --count-by <MODE>         Frequency table grouped by file, ext, line, word or char
+                            Combined with --count-lines, the total heading labels the frequency table.
+
+09. FOLDER SCOPE & FILE FILTERS
+  --recursive               Recursively scan folders (default: direct children only)
+  --max-depth <N>           Maximum folder depth
+  --min-depth <N>           Minimum folder depth (must be <= --max-depth)
+  --hidden                  Include hidden and system files and folders
+  --respect-gitignore       Skip files and folders matched by .gitignore rules
+  --no-default-ignore       Disable built-in ignore list (.git, build, node_modules, dist, target, ...)
+  --ext <E1,E2,...>         Read only files with these extensions
+  --exclude-ext <E1,E2,...> Skip files with these extensions
+  --glob <PATTERN>          Read only files matching wildcard glob (repeatable; supports {a,b})
+  --exclude <P1,P2,...>     Skip files matching glob patterns
+  --exclude-dir <D1,D2,...> Skip directories matching names or globs
+  --no-binary               Skip binary files cleanly
+  --min-size <SIZE>         Skip files smaller than SIZE (e.g. 1KB, 5MB)
+  --max-size <SIZE>         Skip files larger than SIZE
+  --newer-than <DURATION>   Only files modified within duration (e.g. 10s, 24h, 7d)
+  --older-than <DURATION>   Only files older than duration
+  --modified-after <DATE>   Only files modified after ISO date (YYYY-MM-DD)
+  --modified-before <DATE>  Only files modified before ISO date (YYYY-MM-DD)
+  --max-files <N>           Stop after N eligible files in traversal order, before sorting
+
+10. EXECUTION, DISPLAY & PAGINATION
+  --summary                 Include concise summary totals
+  --quiet                   Suppress warnings and non-essential footers
+  --verbose                 Extra scan, decoding, and truncation diagnostics
+  --strict                  Abort with exit code 2 on the first unreadable file
+  --fail-fast               Stop the parallel scan on the first read error
+  --timeout <DURATION>      Abort cleanly if elapsed time exceeds duration (e.g. 500ms, 10s)
+  --threads <N>             Worker request (1 or more, capped at 2 for indexed analysis and 4 otherwise)
+  --line-numbers            Prefix every line with its 1-based line number
+  --no-line-numbers         Hide line numbers even in modes that enable them
+  --offsets                 Prefix each line with its byte offset
+  --file-headers            Always print file header banners (=== path ===)
+  --no-file-headers         Suppress file header banners
+  --no-footer               Hide summary footers
+  --names                   Display basenames only
+  --full-paths              Display absolute paths
+  --relative                Display paths relative to the current folder
+  --count-only              Count output records. Use --count-lines to count input lines.
+  --human-readable, --human Format byte sizes in KB, MB, GB
+  --highlight <TEXT>        Highlight TEXT inside output lines
+  --ruler                   Print a column ruler above the output
+  --width <N>               Display width for wrapping and banners
+  --color                   Force ANSI colors even when redirected
+  --no-color                Disable ANSI colors
+  --sort-by <FIELD>         Sort records: name, path, size, mtime, lines, tokens, complexity, risk, calls, count
+  --limit <N>               Return at most N records or lines
+  --offset <N>              Skip the first N records
+
+11. FOR CPP DEVELOPERS
+  --cpp-in <FUNCTION>       Limit every --cpp-* query to one function or method
+  --cpp-depth <N>           Keep only statements nested at least N levels deep
+  --cpp-ifdefs              List #if/#ifdef/#ifndef/#elif blocks with condition, nesting, and line range
+  --cpp-if <COND>           Extract the preprocessor block guarded by a condition
+  --cpp-define <NAME[=VAL]> Define a macro for conditional analysis (repeatable)
+  --cpp-undef <NAME>        Treat a macro as undefined when resolving preprocessor blocks
+  --cpp-macros              List #define macros with parameters, values, and usage counts
+  --cpp-guards              Report headers missing an include guard or #pragma once
+  --cpp-compile-db <FILE>   Take defines and include paths from compile_commands.json
+  --cpp-include-path <DIR>  Extra include folder for resolving #include (repeatable)
+  --cpp-std <VER>           Language standard hint: c++11, c++14, c++17, c++20, c++23
+  --cpp-namespaces          List namespaces with nesting and line ranges
+  --cpp-classes             List classes and structs with bases, member counts, and line ranges
+  --cpp-bases <CLASS>       Show base and derived class relationships
+  --cpp-methods <CLASS>     List all methods of a class with access level, const, static, and noexcept
+  --cpp-members <CLASS>     List data members with type and access level
+  --cpp-virtual             List virtual, pure virtual, override, and final members
+  --cpp-overloads <NAME>    Show every overload of a function with its signature
+  --cpp-decl-def <NAME>     Show declaration and definition together across header and source
+  --cpp-templates           List templates with parameters and constraints
+  --cpp-specializations <T> List explicit and partial specializations of a template
+  --cpp-enums               List enums with underlying type and enumerators
+  --cpp-aliases             List using aliases and typedefs with resolved targets
+  --cpp-operators           List overloaded operators with signatures
+  --cpp-constexpr           List constexpr, consteval, and constinit declarations
+  --cpp-api <HEADER>        Public API surface of a header: declarations only, no bodies
+  --cpp-lambdas             List lambdas with capture lists and enclosing function
+  --cpp-exceptions          Map throw and catch sites per function, including noexcept specifiers
+
+  --cpp-audit <LIST>        Heuristic C++ audit; checks: raw-new, raw-delete, c-cast, null-macro,
+                            missing-override, catch-all, using-namespace-header, unsafe-c-functions,
+                            capture-by-ref-default, goto, magic-numbers, long-parameter-list
+  --cpp-rule-of-five        Find classes that declare some but not all special member functions
+
+12. FOR JAVASCRIPT / TYPESCRIPT DEVELOPERS
+  --js-exports              List ES module exports, CommonJS module.exports, and re-exports
+  --js-imports-graph        Resolve import and require chains between files
+  --js-async                List async functions, await points, and unhandled promises
+  --js-promises             List promise chains with then/catch/finally structure
+  --js-callbacks            List callback-style calls with nesting depth (callback hell finder)
+  --js-closures             List closures with captured outer variables
+  --js-classes              List classes with extends, static, and private (#) members
+  --js-arrows               List arrow functions and flag those that use this
+  --js-events               List addEventListener, on, and emit registrations
+  --js-jsx                  List JSX components with their props
+  --js-hooks                List React hooks and flag conditional hook calls
+  --ts-types                List interfaces, type aliases, and generics (TypeScript)
+  --ts-any                  Find any, as-casts, and non-null assertions
+  --js-dynamic              Find eval, new Function, dynamic import, and with
+  --js-audit <LIST>         Heuristic audit: var-usage, loose-equality, prototype-pollution,
+                            innerHTML, console-log, unused-exports, floating-promise
+
+13. FOR PYTHON DEVELOPERS
+  --py-classes              List classes with bases, decorators, and metaclass
+  --py-dataclasses          List dataclasses, NamedTuples, and TypedDicts with their fields
+  --py-decorators           List decorators and the functions they wrap
+  --py-async                List async functions, await points, and async generators
+  --py-generators           List generator functions and yield points
+  --py-comprehensions       List nested or long comprehensions
+  --py-dunder               List dunder methods per class
+  --py-main                 Show the if __name__ == "__main__" entry block
+  --py-globals              List module-level mutable state and global statements
+  --py-unused-imports       Find imports that are never used
+  --py-star-imports         Find wildcard imports and resolve what they bring in
+  --py-untyped              List functions missing type hints
+  --py-types                List type aliases, Protocols, and generics
+  --py-env                  List os.environ and sys.argv reads
+  --py-subprocess           List subprocess, os.system, and shell calls
+  --py-audit <LIST>         Heuristic audit: bare-except, mutable-default, eval, exec, pickle,
+                            shell-true, assert-in-prod, star-import, hardcoded-path, open-without-with
+
+14. FOR RUST DEVELOPERS
+  --rs-structs              List structs with fields, visibility, and derives
+  --rs-enums                List enums with variants and attached data
+  --rs-traits               List traits with required and provided methods
+  --rs-impls <TYPE>         Show every impl block and trait impl for a type
+  --rs-generics             List generic parameters, bounds, and where clauses
+  --rs-lifetimes            List explicit lifetimes and the signatures that use them
+  --rs-derives              List derive attributes per type
+  --rs-attrs <NAME>         List items carrying a given attribute (e.g. inline, must_use, deprecated)
+  --rs-mods                 List modules with nesting and visibility
+  --rs-uses                 List use declarations, re-exports, and glob imports
+  --rs-pub                  Public API surface: pub items with signatures, no bodies
+  --rs-macros               List macro_rules! definitions and procedural macros
+  --rs-async                List async fn, await points, and spawned tasks
+  --rs-unsafe               List unsafe blocks, fns, traits, and impls with enclosing function
+  --rs-ffi                  List extern blocks, #[no_mangle] items, and repr(C) types
+  --rs-errors               List Result and Option signatures, error types, and ? operator sites
+  --rs-match                List match expressions with arm counts and wildcard arms
+  --rs-unwrap               List unwrap, expect, and panic sites
+  --rs-clones               List clone calls and flag those inside loops
+  --rs-cfg                  List cfg and cfg_attr conditions with guarded items
+  --rs-tests                List #[test], #[tokio::test], and benchmark functions
+  --rs-features             List Cargo features and the code each one gates
+  --rs-deps                 List dependencies from Cargo.toml with versions and features
+  --rs-audit <LIST>         Heuristic audit; checks: unwrap, expect, panic, todo-macro, unsafe-no-safety-comment,
+                            transmute, mem-forget, clone-in-loop, wildcard-match, blocking-in-async,
+                            box-dyn, needless-lifetime, pub-without-docs
+
+15. FOR CSS DEVELOPERS
+  --css-selectors           List selectors with line, specificity, and declaration count
+  --css-rules <SELECTOR>    Extract every rule whose selector contains the given text
+  --css-properties <NAME>   Find every declaration of a property with its selector and value
+  --css-vars                List custom properties (--name) with definition scope and value
+  --css-var-usage <NAME>    Show where a custom property is defined and used
+  --css-unused-vars         Find custom properties that are defined but never used
+  --css-media               List @media queries with breakpoints and the rules inside
+  --css-container           List @container and @supports blocks
+  --css-layers              List @layer order and the rules in each layer
+  --css-keyframes           List @keyframes with steps and the selectors that use them
+  --css-fonts               List @font-face sources and font-family stacks
+  --css-colors              Extract all colors (hex, rgb, hsl, named) with usage counts
+  --css-units               Count unit usage (px, rem, em, %, vw, vh, fr)
+  --css-z-index             List z-index values sorted, with selectors
+  --css-layout              List flex, grid, and positioning usage per selector
+  --css-imports             List @import statements and url() references
+  --css-nesting             List nested rules and nesting depth (CSS nesting, SCSS, Less)
+  --css-mixins              List SCSS and Less mixins, functions, and variables
+  --css-specificity         Rank selectors by specificity, highest first
+  --css-important           List declarations using !important
+  --css-duplicates          Find duplicate selectors and duplicate declarations
+  --css-overridden          Find properties overridden later in the same cascade
+  --css-empty               Find empty rules and empty at-rules
+  --css-vendor              List vendor-prefixed properties and values
+  --css-stats               Show rule, selector, declaration, and file-size totals
+  --css-audit <LIST>        Heuristic audit; checks: important, id-selector, universal-selector,
+                            deep-selector, over-qualified, magic-numbers, px-font-size,
+                            outline-none, vendor-prefix, duplicate, empty-rule, high-z-index
+
+16. FOR HTML DEVELOPERS
+  --html-tree               Show the DOM outline with nesting depth and line numbers
+  --html-select <SELECTOR>  Extract elements matching a CSS selector
+  --html-tags               Count elements by tag name
+  --html-tag <NAME>         Extract every element of a tag with its attributes
+  --html-attrs <NAME>       Find every use of an attribute with element and value
+  --html-ids                List id values with their elements
+  --html-classes            List class names with usage counts
+  --html-data               List data-* attributes with values
+  --html-headings           Show the heading hierarchy (h1 to h6) as an outline
+  --html-landmarks          List semantic landmarks and role attributes
+  --html-aria               List aria-* attributes and roles per element
+  --html-links              List links with text, target, rel, and internal or external type
+  --html-images             List images with src, alt, size, and loading attributes
+  --html-forms              List forms with action, method, and their controls
+  --html-inputs             List input, select, and textarea controls with type, name, and label
+  --html-tables             List tables with caption, header cells, and dimensions
+  --html-iframes            List iframes and embedded objects with src and sandbox
+  --html-scripts            List scripts: inline or external, async, defer, module
+  --html-styles             List stylesheets and style blocks
+  --html-meta               List title, charset, viewport, canonical, and Open Graph tags
+  --html-resources          List every external resource the page loads
+  --html-inline-handlers    List inline event handlers (onclick, onload, and others)
+  --html-inline-styles      List elements using the style attribute
+  --html-comments           List HTML comments with line numbers
+  --html-templates          List template, slot, and custom elements
+  --html-text               Extract visible text without tags or scripts
+  --html-stats              Show element, attribute, link, and size totals
+  --html-validate           Report unclosed, misnested, and unknown tags
+  --html-audit <LIST>       Heuristic audit; checks: missing-doctype, missing-lang, missing-title,
+                            missing-viewport, missing-alt, missing-label, duplicate-id, empty-link,
+                            heading-skip, target-blank-no-rel, inline-handler, inline-style,
+                            deprecated-tag, mixed-content, large-inline-script
+
+17. FOR C# DEVELOPERS
+  --cs-namespaces           List namespaces (block and file-scoped) with line ranges
+  --cs-classes              List classes with modifiers, bases, interfaces, and attributes
+  --cs-interfaces           List interfaces with members and implementers
+  --cs-records              List record, record struct, and struct types with their members
+  --cs-enums                List enums with underlying type and members
+  --cs-methods <CLASS>      List methods of a class with access, static, async, and return type
+  --cs-properties <CLASS>   List properties with accessors, init-only, and required modifiers
+  --cs-fields <CLASS>       List fields with access level, readonly, and const
+  --cs-events               List events and delegate types with their subscribers
+  --cs-generics             List generic types and methods with constraints
+  --cs-extensions           List extension methods and the types they extend
+  --cs-partial              List partial classes and where each part is defined
+  --cs-attributes <NAME>    List items carrying a given attribute
+  --cs-usings               List using directives, global usings, and static usings
+  --cs-unused-usings        Find using directives that are never referenced
+  --cs-async                List async methods, await points, and Task-returning methods
+  --cs-linq                 List LINQ queries and long method chains
+  --cs-lambdas              List lambdas and anonymous methods with captured variables
+  --cs-nullable             List #nullable directives, nullable annotations, and ! suppressions
+  --cs-di                   List constructor injection and service registrations (AddScoped, AddSingleton, AddTransient)
+  --cs-endpoints            List ASP.NET controllers, routes, HTTP verbs, and minimal API endpoints
+  --cs-tests                List xUnit, NUnit, and MSTest tests with their attributes
+  --cs-disposable           List IDisposable implementers and using statements
+  --cs-reflection           List reflection, Activator, and dynamic usage
+  --cs-unsafe               List unsafe blocks, P/Invoke declarations, and Marshal usage
+  --cs-exceptions           Map throw and catch sites per method, including custom exception types
+  --cs-csproj               Parse project files: target framework, packages, and references
+  --cs-audit <LIST>         Heuristic audit; checks: async-void, blocking-on-async, empty-catch,
+                            catch-exception, public-field, null-forgiving, string-concat-in-loop,
+                            missing-dispose, magic-numbers, console-writeline, sql-concat,
+                            hardcoded-connection-string, todo
+
+18. FOR DEVELOPERS (ALL LANGUAGES)
+  --stmt-list <KIND>        List statements by kind, line, owner and depth. See SUPPORTED STATEMENT KINDS.
+  --stmt-block <KIND> <TEXT> Extract the full block (braces or indentation matched) containing TEXT in the header or body
+  --stmt-in <FUNCTION>      Limit every --stmt-* query to one function or method
+  --stmt-depth <N>          Keep only statements nested at least N levels deep
+  --stmt-chain              With if: include the complete else-if / else chain
+  --stmt-parents            Show the chain of enclosing statement headers above each result
+  --stmt-header-only        Emit only the header line of each statement
+  --stmt-count              Count statements per kind for each function
+  --stmt-longest <N>        Rank the N longest blocks
+  --stmt-empty              Find empty blocks and empty catch handlers
+  --stmt-unreachable        Find code after return, throw, break, continue, or goto
+
+19. EXPORT & REPORTING
+  --json                    Structured JSON envelope (metadata, tokens, entries; exclusive with other formats)
+  --ndjson                  Newline-delimited JSON (one object per record)
+  --csv                     RFC 4180 CSV table
+  --tsv                     Tab-separated values table
+  --markdown                Markdown output with language-tagged fenced code blocks
+  --html                    Self-contained HTML report with syntax highlighting
+  --mermaid                 Mermaid diagram for --deps or --call-graph
+  --dot                     Graphviz DOT graph (digraph titan_read) for --deps or --call-graph
+  --no-header               Omit header row in CSV and TSV output
+  --output <FILE>           Atomically write primary output to a file
+  --export-txt              Also export timestamped read_report_<target>_HH-MM-SS_DD_MM_YYYY.txt
+  --export-md               Also export timestamped read_report_<target>_HH-MM-SS_DD_MM_YYYY.md
+  --report-dir <DIR>        Folder for --export-txt and --export-md reports
+  --schema                  Print the JSON schema of the --json output
+
+HELP & CONFIGURATION:
+  --help                    Show this help screen
+  --guide                   Show concise developer and AI-agent guide
+  --examples                Show practical command examples
+  --explain                 Show how the command was interpreted, without reading anything
+  --list-languages          List supported languages for --outline and --symbol
+  --list-kinds              List supported symbol kinds
+  --completion <SHELL>      Generate shell completion script (powershell, bash, zsh)
+  --config <FILE>           Load default options from a key=value file (UTF-8 BOM safe)
+  --print-config            Print active effective configuration and exit
+
+EXIT CODES:
+  0  Success (content read, stats computed, analysis completed, or matches found)
+  1  No matches for --find, --regex, --symbol, --todos, --imports, --callers, --callees, --refs,
+     --impact, --cycles, --dead-code, --entrypoints, --clones, --security-audit, --long-functions,
+     --diff-symbols, or --bundle
+  2  Invalid arguments, conflicting options, timeout, unreadable target, or --strict/--fail-fast error
+
+RECOMMENDED AGENT WORKFLOW:
+  1. Map first with --overview, or --repo-map --max-tokens 3000 --recursive
+  2. Read exact blocks with --symbol <NAME>, --around <LINE> --context 20, or --lines <A>-<B>
+  3. Trace relationships with --callers, --callees, --refs, or --impact --hops 3
+  4. Pack minimal context with --bundle <NAME> --hops 2 --max-tokens 3000 --json

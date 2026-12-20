@@ -1,0 +1,110 @@
+TITAN MOVE
+Move files and folders with preview, safety checks, verification and undo.
+
+USAGE
+  titan move [OPTIONS] SRC [SRC...] DEST
+  titan move [FILTERS] --from-dir <DIR> --to-dir <DIR> [OPTIONS]
+
+THE SAFE WAY (3 steps)
+  1. Preview     Add --dry-run. Nothing is moved; you see exactly what would happen.
+  2. Run         Remove --dry-run and add --journal "move.journal" to record the move.
+  3. Undo        If something is wrong: titan move --undo "move.journal"
+
+QUICK EXAMPLES
+  titan move --todo --from-dir "E:\FolderA" --to-dir "E:\FolderB"
+  titan move --ext "*.json" --from-dir "E:\Docs" --to-dir "E:\Docs\JSON_FILES"
+  titan move --ext "*.json" --from-dir "E:\Docs" --to-dir "E:\Docs\JSON_FILES" --dry-run
+  titan move --audio-files --from-dir "F:\Downloads" --to-dir "F:\Music" --verify --journal "move.journal"
+  titan move --recursive --from-dir "E:\Mixed" --to-dir "E:\Sorted" --organize-by ext
+  titan move --from-dir "E:\Work" --to-dir "E:\Archive" --exclude-ext "tmp,log"
+  titan move --ext "*.json" --from-dir "E:\Docs" --to-dir "E:\JSON" --dry-run --json
+
+LEGEND
+  <VALUE>   A value you must provide.
+  [!]       Risky option. Use only after a --dry-run.
+
+1. WHERE TO MOVE FROM AND TO
+  --from-dir <DIR>          Folder to take items from.
+  --to-dir <DIR>            Folder to move items into. Created if missing.
+  --todo                    Cut every direct child of --from-dir into --to-dir.
+  --from-list <FILE>        Move paths listed in a UTF-8 file, one per line.
+  --parents                 Create missing parent folders of the destination.
+  --sandbox-root <DIR>      Refuse to read or write anything outside this folder.
+
+2. WHAT TO MOVE: SCOPE
+  --recursive               Include subfolders.
+  --max-depth <N>           Go down at most N folder levels.
+  --min-depth <N>           Ignore items above folder level N.
+  --files-only              Move files only.
+  --folders                 Move folders only.
+  --empty-folders           Select empty folders only.
+  --hidden                  Include hidden files and folders.
+  --follow-symlinks         Move what a link points to instead of the link itself.
+  --respect-gitignore       Skip anything matched by .gitignore rules.
+
+3. WHAT TO MOVE: FILTER BY NAME
+  --ext <EXT>               Only these extensions: "*.json", ".json", "json,txt".
+  --glob <PATTERN>          Only names matching a wildcard.
+  --regex <PATTERN>         Only names matching a safe regular expression.
+  --case-sensitive          Make name matching case-sensitive.
+  --exclude <PATTERN>       Never move matching names.
+  --exclude-ext <EXT>       Never move these extensions.
+                            Aliases: --skip-ext, --keep-ext.
+  --exclude-dir <PATTERN>   Never enter or move matching folders.
+                            Aliases: --skip-dir, --keep-dir.
+
+4. WHAT TO MOVE: FILTER BY TYPE
+  --text-files  --doc-files  --image-files  --audio-files  --video-files
+  --dev-files   --config-files  --archive-files  --executable-files
+  --font-files  --database-files
+
+5. WHAT TO MOVE: FILTER BY SIZE AND DATE
+  --empty  --min-size <SIZE>  --max-size <SIZE>
+  --newer-than <AGE>  --older-than <AGE>
+  --modified-after <DATE>  --modified-before <DATE>
+
+6. SAFETY
+  --dry-run                 Preview only; changes nothing except explicit --output.
+  --confirm                 Ask before moving.
+  --protected-guard         Block protected paths (default).
+  --no-protected-guard [!]  Disable the guard; requires --confirm.
+  --check-locks  --verify-space  --dedup-skip  --strict
+  --force [!]               Skip safety prompts and warnings.
+
+7. WHEN A FILE ALREADY EXISTS
+  --conflict <MODE>         skip, overwrite, rename, ask, newer, larger.
+  --overwrite [!]           Same as --conflict overwrite.
+  --backup  --backup-dir <DIR>
+
+8. RELIABILITY AND UNDO
+  --verify  --hash-algo <ALGO>  --atomic  --rollback-on-error
+  --journal <FILE>  --undo <JOURNAL>
+  --retry <N>  --retry-delay <SEC>  --fail-fast
+
+9. HOW FILES ARE PLACED
+  --keep-structure  --flatten  --merge-dirs
+  --organize-by <RULE>      ext, date, year, month, type, size.
+  --rename-template <TPL>  --prune-empty-dirs  --preserve-times  --preserve-attrs
+
+10. SPEED AND LIMITS
+  --threads <N>  --timeout <SEC>  --max-files <N>  --max-bytes <SIZE>
+  --bandwidth-limit <RATE>  --no-cross-volume  --only-cross-volume
+
+11. SHOWING RESULTS
+  --sort <FIELD>  --reverse  --limit <N>  --offset <N>
+  --names  --full-paths  --relative  --count-only  --total-size
+  --human  --summary  --quiet  --verbose  --no-color
+
+12. FOR SCRIPTS AND AGENTS
+  --json  --ndjson  --csv  --markdown  --output <FILE>
+  Recommended: --dry-run --json, then --journal <FILE> --verify.
+
+13. HELP AND CONFIGURATION
+  --help  --guide  --examples
+  --completion <SHELL>      bash, zsh, fish, powershell.
+  --config <FILE>  --print-config
+
+EXIT CODES
+  0  Success, clean preview, successful undo, or help/config output.
+  1  Runtime or partial failure.
+  2  Invalid arguments, config, journal, or safety refusal.

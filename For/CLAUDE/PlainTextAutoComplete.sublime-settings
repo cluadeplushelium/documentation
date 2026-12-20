@@ -1,0 +1,34 @@
+{
+    // Minimum length of word before completions are shown
+    "min_word_length": 2,
+
+    // Whether completions are case sensitive
+    "case_sensitive": true,
+
+    // Whether completions should be triggered automatically as you type
+    "auto_trigger": true,
+
+    // Delay in milliseconds before showing completions
+    "completion_delay": 0,
+
+    // JSON sources. Add more filenames to the array to combine data files.
+    // Each path may be absolute or relative to Packages/User or the plugin directory.
+    "json_file_path": ["PlainTextAutoComplete.json"],
+
+    // List of scopes where this plugin should be enabled
+    // Default is plain text files only
+    "enabled_for_scopes": [".text.plain", "text.plain", "plain-text", "txt", "text", "json"],
+
+    // Whether completions should be disabled in comments
+    "disabled_in_comments": true,
+
+    // Whether completions should be sorted alphabetically
+    "sort_completions": true,
+
+    // Character to append after inserting a completion
+    // For example, set to " " to add a space after each completion
+    "add_trailing_character": "",
+
+    // Rank frequently used completions higher
+    "track_usage": true
+}

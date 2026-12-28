@@ -1,203 +1,59 @@
-C:\Users\nourddine>titan_archive --list "H:\LAST_SOFTWARE_VERSIONS\FORMAT-FILES-APP\node-v22.12.0-win-x64.zip" --glob "LICENSE" --names
-node-v22.12.0-win-x64/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@isaacs/cliui/node_modules/ansi-regex/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@isaacs/cliui/node_modules/string-width/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@isaacs/cliui/node_modules/strip-ansi/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@isaacs/fs-minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@isaacs/string-locale-compare/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/config/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/fs/lib/cp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/git/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/installed-package-contents/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/metavuln-calculator/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/name-from-folder/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/node-gyp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/package-json/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/promise-spawn/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/query/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/redact/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@npmcli/run-script/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@pkgjs/parseargs/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/bundle/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/core/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/protobuf-specs/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/node_modules/@npmcli/fs/lib/cp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/node_modules/make-fetch-happen/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/node_modules/minipass-fetch/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/node_modules/proc-log/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/node_modules/unique-filename/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/sign/node_modules/unique-slug/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@sigstore/tuf/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@tufjs/canonical-json/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/@tufjs/models/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/abbrev/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/agent-base/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/aggregate-error/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ansi-regex/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ansi-styles/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/aproba/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/archy/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/bin-links/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/binary-extensions/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/brace-expansion/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cacache/node_modules/minizlib/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cacache/node_modules/mkdirp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cacache/node_modules/p-map/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cacache/node_modules/tar/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/chalk/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/chownr/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ci-info/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cidr-regex/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/clean-stack/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cli-columns/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cmd-shim/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/color-convert/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/color-name/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/common-ancestor-path/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cross-spawn/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/cross-spawn/node_modules/which/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/debug/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/diff/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/encoding/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/env-paths/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/exponential-backoff/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/foreground-child/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/fs-minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/glob/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/graceful-fs/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/hosted-git-info/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/http-cache-semantics/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/http-proxy-agent/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/https-proxy-agent/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/iconv-lite/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ignore-walk/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/indent-string/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ini/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ip-address/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/ip-regex/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/is-fullwidth-code-point/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/is-lambda/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/isexe/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/jsbn/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/json-stringify-nice/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/jsonparse/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/just-diff-apply/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/just-diff/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmaccess/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmdiff/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmexec/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmfund/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmorg/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmpack/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmpublish/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmsearch/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmteam/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/libnpmversion/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/lru-cache/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/make-fetch-happen/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minimatch/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-collect/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-fetch/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-fetch/node_modules/minizlib/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-flush/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-flush/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-pipeline/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-pipeline/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-sized/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass-sized/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minizlib/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/minizlib/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/mkdirp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/mute-stream/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/negotiator/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/gyp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/gyp/pylib/packaging/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/@npmcli/fs/lib/cp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/abbrev/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/isexe/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/make-fetch-happen/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/minipass-fetch/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/nopt/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/proc-log/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/unique-filename/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/unique-slug/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/node-gyp/node_modules/which/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/nopt/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/nopt/node_modules/abbrev/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/normalize-package-data/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-audit-report/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-bundled/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-install-checks/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-normalize-package-bin/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-package-arg/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-packlist/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-registry-fetch/node_modules/minizlib/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/npm-user-validate/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/p-map/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/pacote/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/path-key/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/proc-log/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/proggy/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/promise-all-reject-late/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/promise-call-limit/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/promise-inflight/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/promise-retry/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/promzard/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/qrcode-terminal/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/read-cmd-shim/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/read-package-json-fast/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/read/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/retry/License
-node-v22.12.0-win-x64/node_modules/npm/node_modules/rimraf/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/safer-buffer/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/semver/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/shebang-command/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/shebang-regex/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/sigstore/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/smart-buffer/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/socks-proxy-agent/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/socks/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/spdx-correct/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/spdx-correct/node_modules/spdx-expression-parse/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/spdx-expression-parse/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/sprintf-js/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/string-width-cjs/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/string-width/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/strip-ansi-cjs/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/strip-ansi/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/supports-color/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tar/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tar/node_modules/fs-minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tar/node_modules/fs-minipass/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tar/node_modules/minipass/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/text-table/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/treeverse/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/node_modules/@npmcli/fs/lib/cp/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/node_modules/make-fetch-happen/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/node_modules/minipass-fetch/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/node_modules/proc-log/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/node_modules/unique-filename/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/tuf-js/node_modules/unique-slug/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/unique-filename/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/unique-slug/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/util-deprecate/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/validate-npm-package-license/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/validate-npm-package-license/node_modules/spdx-expression-parse/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/validate-npm-package-name/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/walk-up-path/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/which/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/which/node_modules/isexe/LICENSE
-node-v22.12.0-win-x64/node_modules/npm/node_modules/wrap-ansi-cjs/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/wrap-ansi-cjs/node_modules/ansi-styles/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/wrap-ansi/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/wrap-ansi/node_modules/ansi-regex/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/wrap-ansi/node_modules/string-width/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/wrap-ansi/node_modules/strip-ansi/license
-node-v22.12.0-win-x64/node_modules/npm/node_modules/yallist/LICENSE
+C:\Users\nourddine>"H:\LAST_SOFTWARE_VERSIONS\FORMAT-FILES-APP\tools\node\node.exe" "H:\LAST_SOFTWARE_VERSIONS\FORMAT-FILES-APP\tools\html-minifier-terser\package\cli.js" --help
+Usage: html-minifier-terser [options] [files...]
+
+Options:
+  -V, --version                        output the version number
+  --case-sensitive                     Treat attributes in case sensitive manner (useful for SVG; e.g. viewBox)
+  --collapse-boolean-attributes        Omit attribute values from boolean attributes
+  --collapse-inline-tag-whitespace     Collapse white space around inline tag
+  --collapse-whitespace                Collapse white space that contributes to text nodes in a document tree.
+  --conservative-collapse              Always collapse to 1 space (never remove it entirely)
+  --continue-on-parse-error            Handle parse errors instead of aborting
+  --custom-attr-assign <value>         Arrays of regex'es that allow to support custom attribute assign expressions (e.g. '<div flex?="{{mode !=
+                                       cover}}"></div>')
+  --custom-attr-collapse <value>       Regex that specifies custom attribute to strip newlines from (e.g. /ng-class/)
+  --custom-attr-surround <value>       Arrays of regex'es that allow to support custom attribute surround expressions (e.g. <input {{#if
+                                       value}}checked="checked"{{/if}}>)
+  --custom-event-attributes <value>    Arrays of regex'es that allow to support custom event attributes for minifyJS (e.g. ng-click)
+  --decode-entities                    Use direct Unicode characters whenever possible
+  --no-html5                           Parse input according to HTML5 specifications
+  --ignore-custom-comments <value>     Array of regex'es that allow to ignore certain comments, when matched
+  --ignore-custom-fragments <value>    Array of regex'es that allow to ignore certain fragments, when matched (e.g. <?php ... ?>, {{ ... }})
+  --no-include-auto-generated-tags     Insert tags generated by HTML parser
+  --keep-closing-slash                 Keep the trailing slash on singleton elements
+  --max-line-length <value>            Max line length
+  --minify-css [value]                 Minify CSS in style elements and style attributes (uses clean-css)
+  --minify-js [value]                  Minify Javascript in script elements and on* attributes (uses terser)
+  --minify-urls [value]                Minify URLs in various attributes (uses relateurl)
+  --no-newlines-before-tag-close       Never add a newline before a tag that closes an element
+  --no-normalize-attribute-values      Trim and collapse white space in attribute values
+  --preserve-line-breaks               Always collapse to 1 line break (never remove it entirely) when whitespace between tags include a line
+                                       break.
+  --prevent-attributes-escaping        Prevents the escaping of the values of attributes.
+  --process-conditional-comments       Process contents of conditional comments through minifier
+  --process-scripts <value>            Array of strings corresponding to types of script elements to process through minifier (e.g.
+                                       "text/ng-template", "text/x-handlebars-template", etc.)
+  --quote-character <value>            Type of quote to use for attribute values (' or ")
+  --remove-attribute-quotes            Remove quotes around attributes when possible.
+  --remove-comments                    Strip HTML comments
+  --remove-empty-attributes            Remove all attributes with whitespace-only values
+  --remove-empty-elements              Remove all elements with empty contents
+  --remove-optional-tags               Remove unrequired tags
+  --remove-redundant-attributes        Remove attributes when value matches default.
+  --remove-script-type-attributes      Removes the following attributes from script tags: text/javascript, text/ecmascript, text/jscript,
+                                       application/javascript, application/x-javascript, application/ecmascript. Other type attribute values are
+                                       left intact
+  --remove-style-link-type-attributes  Remove type="text/css" from style and link tags. Other type attribute values are left intact.
+  --remove-tag-whitespace              Remove space between attributes whenever possible
+  --sort-attributes                    Sort attributes by frequency
+  --sort-class-name                    Sort style classes by frequency
+  --trim-custom-fragments              Trim white space around ignoreCustomFragments.
+  --use-short-doctype                  Replaces the doctype with the short (HTML5) doctype
+  -o --output <file>                   Specify output file (if not specified STDOUT will be used for output)
+  -c --config-file <file>              Use config file
+  --input-dir <dir>                    Specify an input directory
+  --output-dir <dir>                   Specify an output directory
+  --file-ext <text>                    Specify an extension to be read, ex: html
+  -h, --help                           display help for command
 
 C:\Users\nourddine>

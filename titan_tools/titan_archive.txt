@@ -1,49 +1,268 @@
-TITAN Archive Engine
+TITAN ARCHIVE 2.0.4
+Create, add to, extract, list and test archives safely.
+Extraction is guarded against dangerous paths and oversized archives.
 
 USAGE:
-  titan archive --create <ARCHIVE> [OPTIONS] SRC [SRC...]
-  titan archive --extract <ARCHIVE> --to-dir <DIR> [OPTIONS]
-  titan archive --list <ARCHIVE> [OPTIONS]
-  titan archive --test <ARCHIVE> [OPTIONS]
-  titan archive [COMMAND] [OPTIONS] <ARCHIVE> [FILES...] (legacy)
+  titan_archive --create  <ARCHIVE> [OPTIONS] SRC [SRC...]
+  titan_archive --add     <ARCHIVE> [OPTIONS] SRC [SRC...]
+  titan_archive --extract <ARCHIVE> [OPTIONS] --to-dir <DIR>
+  titan_archive --list    <ARCHIVE> [OPTIONS]
+  titan_archive --test    <ARCHIVE> [OPTIONS]
+  titan_archive --sublime-package <DIR> [DIR...] [OPTIONS]
+  titan_archive --auto-name <DIR> [OPTIONS]
+  titan_archive --rename-entry <ARCHIVE> <OLD> <NEW> [OPTIONS]
+  titan_archive --delete-entry <ARCHIVE> <ENTRY> [OPTIONS]
+  Choose exactly one action. Use -- to end option parsing.
 
-COMMANDS:
-  list, ls              List contents and metadata of an archive
-  extract               Extract archive files to destination
-  create                Create a new archive (ZIP/ZIP64, TAR, GZIP, TAR.GZ, ZST, TAR.ZST)
-  test, verify          Verify archive integrity and block CRC-32
-  detect                Detect archive format and magic signature
-  caps, --capabilities  Display format capability registry
+THE SAFE WAY (3 steps)
+  1. Preview     Add --dry-run. Nothing is written; you see exactly what would happen.
+  2. Run         Remove --dry-run and add --verify --journal "archive.journal".
+  3. Undo        If something is wrong: titan_archive --undo "archive.journal"
+                 (removes only the archive or the files created by that run).
 
-OPTIONS:
-  --output, --to-dir <DIR>  Extraction destination directory
-  --level <0-9>         Compression level (0=Stored, 1=Fast, 6=Default, 9=Max)
-  --method <NAME>       Create method: store (ZIP/TAR), deflate (ZIP/GZIP/TAR.GZ), zstd (ZSTD/TAR.ZST)
-  --format <FMT>        Force format (zip, tar, gzip, targz, zst, tarzst, 7z, rar, rar5)
-                        Aliases: tar.gz, tgz, tar-gz, tar.zst, tar-zst. Unknown names are an error.
-  --zip64               Write ZIP64 extended headers even for small archives
-  --no-overwrite        Skip extracting files that already exist on disk
-  --overwrite           Replace an existing output archive or extracted file
-  --from-list <FILE>    Add source paths from a UTF-8 text file
-  --max-total-size <N>  Maximum unpacked size (B, KB, MB, GB, TB)
-  --max-files <N>       Maximum number of archive entries
-  --max-ratio <N>       Refuse extraction if expanded bytes exceed N times archive size
-  --max-bytes <N>       Limit total source or extracted bytes (B, KB, MB, GB, TB)
-  --safe-paths          Enforce safe extraction paths (always enabled)
-  --protected-guard     Refuse writes to protected system locations (default)
-  --no-protected-guard  Disable the protected-location guard
-  --verify              Verify before extract or after create
-  --sort <FIELD>        Sort list by name, path, size, mtime, or ext
-  --reverse             Reverse list order
-  --limit <N>           Show at most N list entries
-  --offset <N>          Skip the first N list entries
-  --names               Show only archive entry names
-  --count-only, --count Show only the entry count
-  --total-size          Show only the total unpacked size
-  --human               Use readable size units in list output
-  --dry-run             Preview extraction/creation without writing to disk
-  --json                Output full structured JSON results (errors included)
-  --quiet               Suppress non-essential progress output
-  --help                Show this help
-  Single-dash options are not supported
-  --                    End of options (remaining arguments are file names)
+QUICK EXAMPLES
+  Create a ZIP of a folder:
+    titan_archive --create "E:\Backup\docs.zip" --recursive "E:\Docs"
+
+  Preview first (no changes):
+    titan_archive --create "E:\Backup\docs.zip" --recursive "E:\Docs" --dry-run
+
+  Only JSON files, strongest compression, 7z format:
+    titan_archive --create "E:\Backup\json.7z" --ext json --level 9 --recursive "E:\Docs"
+
+  Encrypted ZIP (requires the optional AES codec):
+    titan_archive --create "E:\Backup\private.zip" --password-prompt --sf "E:\Private"
+
+  Split into 700MB parts:
+    titan_archive --create "E:\Backup\video.zip" --split 700MB --video-files --recursive "F:\Videos"
+
+  Add new and changed files to an existing archive:
+    titan_archive --add "E:\Backup\docs.zip" --newer-than 7d --recursive "E:\Docs"
+
+  List the contents with readable sizes:
+    titan_archive --list "E:\Backup\docs.zip" --human
+
+  Check that an archive is not damaged:
+    titan_archive --test "E:\Backup\docs.zip"
+
+  Extract everything into a folder:
+    titan_archive --extract "E:\Backup\docs.zip" --to-dir "E:\Restore"
+
+  Extract only PDF files, without their folders:
+    titan_archive --extract "E:\Backup\docs.zip" --to-dir "E:\Restore" --ext pdf --flatten
+
+  Machine-readable list (for scripts and agents):
+    titan_archive --list "E:\Backup\docs.zip" --json
+
+  Create a dated backup beside Docs (for example, Docs_2026-12-22_15-30-00.zip):
+    titan_archive --auto-name "E:\Docs" --sf --timestamp
+
+  Create a reproducible ZIP using an external exclusion list:
+    titan_archive --create "E:\Backup\release.zip" --sf --reproducible --exclude-list "E:\rules.txt" "E:\Release"
+    Use the same tool version, settings and input paths and bytes. Reject encryption
+    and metadata preservation in reproducible mode. Example exclusion: docs/*.tmp
+
+  Preview changes to individual files inside an existing archive:
+    titan_archive --rename-entry "E:\Backup\docs.zip" "docs/old.md" "docs/new.md" --dry-run
+    titan_archive --delete-entry "E:\Backup\docs.zip" "docs/draft.md" --dry-run
+    Use exact archive paths with forward slashes. Reject wildcards and unsafe paths.
+    To apply either change, replace --dry-run with --backup --verify.
+
+SUBLIME TEXT PACKAGES
+  Pass one or more separate plugin folders. No file list or --recursive flag is required.
+  Build one package per folder. Duplicate or nested source folders are rejected.
+  Verify all packages before publishing. A single journal can undo the whole batch.
+  With multiple folders --json returns an array of results in argument order.
+  Create <DIR>.sublime-package beside the source folder as a ZIP with Deflate compression.
+  Use the folder contents as the package root. Keep nested paths with forward slashes.
+  For example, store Main.sublime-menu and docs/HELP.md without "./" or a parent folder.
+  Include .python-version when present. Skip __pycache__ directories, *.pyc, *.pyo,
+  *.tmp and editor backup files ending in ~ at every depth. Do not follow links or junctions.
+  Verify archive integrity before publishing. Leave source files and any prior package
+  intact on failure. Refuse to replace an existing package unless --overwrite is given.
+
+  Build separate packages and replace existing ones:
+    titan_archive --sublime-package "ColorScraper" "TextFormatting" "tmConverter" "TOTAL_TEXT_TOOLS" "YamlToJson" --overwrite
+
+  Preview the destination and entry names without writing:
+    titan_archive --sublime-package "E:\TEST_FOLDER\PlainTextAutoComplete" --dry-run
+
+  Create and verify the package:
+    titan_archive --sublime-package "E:\TEST_FOLDER\PlainTextAutoComplete"
+    Output: E:\TEST_FOLDER\PlainTextAutoComplete.sublime-package
+
+  Rebuild an existing package after reviewing the preview:
+    titan_archive --sublime-package "E:\TEST_FOLDER\PlainTextAutoComplete" --overwrite
+
+  Inspect the stored paths:
+    titan_archive --list "E:\TEST_FOLDER\PlainTextAutoComplete.sublime-package" --names
+
+LEGEND
+  <VALUE>   A value you must provide.
+  [!]       Risky option. Use only after a --dry-run.
+
+1. ACTIONS (CHOOSE ONE)
+  --create <ARCHIVE>              Create a new archive from SRC.
+  --add <ARCHIVE>                 Add new or changed files to an existing archive.
+  --extract <ARCHIVE>             Extract an archive into --to-dir.
+  --list <ARCHIVE>                List the contents of an archive.
+  --test <ARCHIVE>                Check an archive for damage without extracting it.
+  --sublime-package <DIR> [DIR...] Build and verify one package per folder.
+  --auto-name <DIR>               Create an archive beside DIR using its name and the format extension (default: .zip).
+  --rename-entry <ARCHIVE>        Rename one stored file from OLD to NEW. Refuse an existing destination.
+  --delete-entry <ARCHIVE> [!]    Remove one exact file entry. Never delete the source file on disk.
+  SRC [SRC...]                    Files or folders to archive (positional arguments).
+
+2. WHERE
+  --to-dir <DIR>                  Folder to extract into. Created if missing.
+  --from-dir <DIR>                Add all files from the folder DIR to the archive.
+  --from-list <FILE>              Archive the paths listed in a text file (one path per line).
+  --base-dir <DIR>                Store paths relative to this folder.
+  --timestamp                     Insert UTC date and time before the archive extension on create or auto-name.
+  --sandbox-root <DIR>            Refuse to read or write anything outside this folder.
+
+3. FORMAT AND COMPRESSION (CREATE AND ADD)
+  --format <FORMAT>               Archive format: zip, 7z, tar, tar.gz, tar.xz, tar.zst (default: from the file extension).
+  --method <METHOD>               Compression method: store, deflate, lzma2, zstd.
+  --level <0-9>                   Compression level: 0 = fastest, 9 = smallest.
+  --reproducible                  Normalize entry order, timestamps and attributes for repeatable builds.
+  --solid                         Compress files together for a smaller archive (slower to extract single files).
+  --split <SIZE>                  Number raw pieces from .001. Concatenate before opening.
+  --comment <TEXT>                Store a comment inside the archive.
+
+4. PASSWORD AND ENCRYPTION
+  --password-prompt               Ask for the password on the screen (it is not shown or saved).
+  --password-file <FILE>          Read the password from the first line of a file.
+
+5. WHAT TO INCLUDE: SCOPE
+  --recursive, --subfolders,--sf  Include subfolders.
+  --max-depth <N>                 Go down at most N folder levels.
+  --min-depth <N>                 Ignore items above folder level N.
+  --files-only                    Include files only.
+  --folders                       Include folders only.
+  --empty-folders                 Include empty folders only.
+  --hidden                        Include hidden, dot and system entries.
+  --follow-symlinks               Go into symbolic links and junctions.
+  --respect-gitignore             Skip anything matched by .gitignore rules.
+
+6. WHAT TO INCLUDE: FILTER BY NAME
+  --ext <E1,E2,...>               Only these extensions, e.g. "pdf,docx".
+  --exclude-ext <E1,E2,...>       Skip these extensions.
+  --glob <PATTERN>                Only names matching a wildcard. Can be repeated.
+  --regex <PATTERN>               Only names matching a regular expression.
+  --case-sensitive                Make name matching case-sensitive.
+  --exclude <P1,P2,...>           Skip names matching these patterns.
+  --exclude-dir <D1,D2,...>       Skip folders matching these names or patterns.
+  --exclude-list <FILE>           Read one exclusion glob per UTF-8 line, matched against relative paths.
+
+7. WHAT TO INCLUDE: FILTER BY TYPE
+  --text-files                    Text and log files.
+  --doc-files                     Office and document files.
+  --image-files                   Raster and vector images.
+  --audio-files                   Audio files.
+  --video-files                   Video files.
+  --dev-files                     Source code and development files.
+  --config-files                  Structured configuration files.
+  --archive-files                 Compressed archives and containers.
+  --executable-files              Programs and libraries.
+  --font-files                    Font files.
+  --database-files                Local database files.
+
+8. WHAT TO INCLUDE: FILTER BY SIZE AND DATE
+  --empty                         Zero-byte files and empty folders only.
+  --min-size <SIZE>               At least this big (B, KB, MB, GB, TB).
+  --max-size <SIZE>               At most this big.
+  --newer-than <AGE>              Changed within the last period (e.g. 30s, 10m, 12h, 7d).
+  --older-than <AGE>              Not changed for more than this period.
+  --modified-after <DATE>         Changed on or after this date (YYYY-MM-DD).
+  --modified-before <DATE>        Changed on or before this date (YYYY-MM-DD).
+
+9. HOW PATHS ARE STORED OR RESTORED
+  --keep-structure                Keep the original subfolders (default when archiving).
+  --flatten                       Put every file directly in one folder, ignoring subfolders.
+  --strip-components <N>          Remove the first N folder levels from every path.
+  --preserve-times                Preserve modification times where supported.
+  --preserve-attrs                Keep native ZIP DOS attributes for files.
+
+10. SAFETY
+  --dry-run                       Preview only. Changes nothing.
+  --confirm                       Ask before writing.
+  --protected-guard               Block actions touching system or protected paths (default).
+  --no-protected-guard [!]        Turn the protected-path guard off.
+  --check-locks                   Skip files that are open in another program.
+  --verify-space                  Check that there is enough free space before starting.
+  --safe-paths                    Refuse archive entries with ".." or absolute paths (default).
+  --allow-unsafe-paths [!]        Disabled. Extraction always enforces path containment.
+  --max-total-size <SIZE>         Stop extraction if the total unpacked size would exceed this.
+  --max-ratio <N>                 Stop extraction if the unpacked size exceeds N times the archive size.
+  --strict                        Treat warnings as errors.
+  --force [!]                     Cannot override explicit safety checks.
+
+11. WHEN A FILE ALREADY EXISTS
+  --conflict <MODE>               Choose the behavior: skip, overwrite, rename, ask, newer.
+  --overwrite [!]                 Replace existing files (same as --conflict overwrite).
+  --backup                        Save a copy of any file that gets replaced.
+  --backup-dir <DIR>              Folder where those backups are kept.
+
+12. RELIABILITY AND UNDO
+  --verify                        After writing, test the archive (create, add) or compare the files (extract).
+  --hash-algo <ALGO>              Digest: md5, sha1, sha256 (default), blake3 (optional).
+  --atomic                        Stage file changes before publishing (always on).
+  --journal <FILE>                Record every operation so it can be undone.
+  --undo <JOURNAL>                Restore verified changes using a private journal.
+  --rollback-on-error             Attempt rollback on publication failure (always on).
+  --retry <N>                     Retry failed publication of each output file.
+  --retry-delay <SEC>             Seconds to wait between retries.
+  --fail-fast                     Stop on first operation failure (default).
+  --remove-source [!]             Delete the source files after the archive is created and verified.
+
+13. SPEED AND LIMITS
+  --threads <N>                   Workers for round-trip verification (1-32).
+  --timeout <DURATION>            Maximum total run time (e.g. 500ms, 10s).
+  --max-files <N>                 Stop after N files.
+  --max-bytes <SIZE>              Stop after this much data (e.g. 500MB).
+
+14. SHOWING RESULTS
+  --sort <FIELD>                  Order entries: name, path, size, mtime, ext.
+  --reverse                       Reverse the order.
+  --limit <N>                     Show only the first N entries.
+  --offset <N>                    Skip the first N entries.
+  --names                         Show names only.
+  --full-paths                    Show complete paths.
+  --relative                      Show paths relative to the archive root.
+  --count-only, --count           Show only how many entries matched.
+  --total-size                    Show the total size of matched entries.
+  --human                         Show sizes as KB, MB, GB.
+  --time-format <FORMAT>          Timestamp style: iso, local, epoch.
+  --summary                       Print a short summary at the end.
+  --open-folder                   Open the output folder after successful creation or extraction. Skip on dry runs.
+  --quiet                         Hide non-essential output.
+  --verbose                       Show details for every entry.
+  --no-color                      Disable colors.
+
+15. FOR SCRIPTS AND AGENTS
+  --json                          Output one JSON result.
+  --ndjson                        Output one JSON object per line (good for streaming).
+  --csv                           Output results as CSV.
+  --tsv                           Output tab-separated values.
+  --markdown                      Output a Markdown table.
+  --no-header                     Leave out the header row in CSV, TSV and Markdown output.
+  --null                          Separate paths with NUL bytes for safe piping.
+  --output <FILE>                 Write the report to a file instead of the screen.
+
+16. HELP AND CONFIGURATION
+  --help                          Show this menu.
+  --guide                         Show the complete guide for power users and AI agents.
+  --examples                      Show more ready-to-use examples.
+  --completion <SHELL>            Print a PowerShell tab-completion script.
+  --config <FILE>                 Load default options from a file.
+  --print-config                  Show the active configuration and exit.
+
+  Exit codes: 0 = success, 1 = runtime error, 2 = invalid arguments.
+  Recommended: --dry-run --json to plan, then --verify --journal <FILE> to execute.
+  --encrypt-names                 Refused when header encryption is unavailable.
+  --zip64                         Force ZIP64 headers.
+  --no-overwrite                  Skip collisions when extracting.
+  --capabilities                  Show the native format registry.
+  --detect <ARCHIVE>              Identify the container signature.
+Optional codec (7z, tar.xz, encrypted ZIP): available

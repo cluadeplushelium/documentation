@@ -1,0 +1,561 @@
+
+==================== clang-format ====================
+OVERVIEW: A tool to format C/C++/Java/JavaScript/JSON/Objective-C/Protobuf/C# code.
+
+If no arguments are specified, it formats the code from standard input
+and writes the result to the standard output.
+If <file>s are given, it reformats the files. If -i is specified
+together with <file>s, the files are edited in-place. Otherwise, the
+result is written to the standard output.
+
+USAGE: clang-format.exe [options] [@<file>] [<file> ...]
+
+OPTIONS:
+
+Clang-format options:
+
+  --Werror                       - If set, changes formatting warnings to errors
+  --Wno-error=<value>            - If set, don't error out on the specified warning type.
+    =unknown                     -   If set, unknown format options are only warned about.
+                                     This can be used to enable formatting, even if the
+                                     configuration contains unknown (newer) options.
+                                     Use with caution, as this might lead to dramatically
+                                     differing format depending on an option being
+                                     supported or not.
+  --assume-filename=<string>     - Set filename used to determine the language and to find
+                                   .clang-format file.
+                                   Only used when reading from stdin.
+                                   If this is not passed, the .clang-format file is searched
+                                   relative to the current working directory when reading stdin.
+                                   Unrecognized filenames are treated as C++.
+                                   supported:
+                                     CSharp: .cs
+                                     Java: .java
+                                     JavaScript: .js .mjs .cjs .ts
+                                     JSON: .json .ipynb
+                                     Objective-C: .m .mm
+                                     Proto: .proto .protodevel
+                                     TableGen: .td
+                                     TextProto: .txtpb .textpb .pb.txt .textproto .asciipb
+                                     Verilog: .sv .svh .v .vh
+  --cursor=<uint>                - The position of the cursor when invoking
+                                   clang-format from an editor integration
+  --dry-run                      - If set, do not actually make the formatting changes
+  --dump-config                  - Dump configuration options to stdout and exit.
+                                   Can be used with -style option.
+  --fail-on-incomplete-format    - If set, fail with exit code 1 on incomplete format.
+  --fallback-style=<string>      - The name of the predefined style used as a
+                                   fallback in case clang-format is invoked with
+                                   -style=file, but can not find the .clang-format
+                                   file to use. Defaults to 'LLVM'.
+                                   Use -fallback-style=none to skip formatting.
+  --ferror-limit=<uint>          - Set the maximum number of clang-format errors to emit
+                                   before stopping (0 = no limit).
+                                   Used only with --dry-run or -n
+  --files=<filename>             - A file containing a list of files to process, one per line.
+  -i                             - Inplace edit <file>s, if specified.
+  --length=<uint>                - Format a range of this length (in bytes).
+                                   Multiple ranges can be formatted by specifying
+                                   several -offset and -length pairs.
+                                   When only a single -offset is specified without
+                                   -length, clang-format will format up to the end
+                                   of the file.
+                                   Can only be used with one input file.
+  --lines=<string>               - <start line>:<end line> - format a range of
+                                   lines (both 1-based).
+                                   Multiple ranges can be formatted by specifying
+                                   several -lines arguments.
+                                   Can't be used with -offset and -length.
+                                   Can only be used with one input file.
+  -n                             - Alias for --dry-run
+  --offset=<uint>                - Format a range starting at this byte offset.
+                                   Multiple ranges can be formatted by specifying
+                                   several -offset and -length pairs.
+                                   Can only be used with one input file.
+  --output-replacements-xml      - Output replacements as XML.
+  --qualifier-alignment=<string> - If set, overrides the qualifier alignment style
+                                   determined by the QualifierAlignment style flag
+  --sort-includes                - If set, overrides the include sorting behavior
+                                   determined by the SortIncludes style flag
+  --style=<string>               - Set coding style. <string> can be:
+                                   1. A preset: LLVM, GNU, Google, Chromium, Microsoft,
+                                      Mozilla, WebKit.
+                                   2. 'file' to load style configuration from a
+                                      .clang-format file in one of the parent directories
+                                      of the source file (for stdin, see --assume-filename).
+                                      If no .clang-format file is found, falls back to
+                                      --fallback-style.
+                                      --style=file is the default.
+                                   3. 'file:<format_file_path>' to explicitly specify
+                                      the configuration file.
+                                   4. "{key: value, ...}" to set specific parameters, e.g.:
+                                      --style="{BasedOnStyle: llvm, IndentWidth: 8}"
+  --verbose                      - If set, shows the list of processed files
+
+Generic Options:
+
+  --help                         - Display available options (--help-hidden for more)
+  --help-list                    - Display list of available options (--help-list-hidden for more)
+  --version                      - Display the version of this program
+
+Exit code: 0
+
+==================== Prettier ====================
+Usage: prettier [options] [file/dir/glob ...]
+
+By default, output is written to stdout.
+Stdin is read if it is piped to Prettier and no files are given.
+
+Output options:
+
+  -c, --check              Check if the given files are formatted, print a human-friendly summary
+                           message and paths to unformatted files (see also --list-different).
+  -l, --list-different     Print the names of files that are different from Prettier's formatting (see also --check).
+  -w, --write              Edit files in-place. (Beware!)
+
+Format options:
+
+  --arrow-parens <always|avoid>
+                           Include parentheses around a sole arrow function parameter.
+                           Defaults to always.
+  --bracket-same-line      Put > of opening tags on the last line instead of on a new line.
+                           Defaults to false.
+  --no-bracket-spacing     Do not print spaces between brackets.
+  --embedded-language-formatting <auto|off>
+                           Control how Prettier formats quoted code embedded in the file.
+                           Defaults to auto.
+  --end-of-line <lf|crlf|cr|auto>
+                           Which end of line characters to apply.
+                           Defaults to lf.
+  --experimental-operator-position <start|end>
+                           Where to print operators when binary expressions wrap lines.
+                           Defaults to end.
+  --no-experimental-ternaries
+                           Default behavior of ternaries; keep question marks on the same line as the consequent.
+  --html-whitespace-sensitivity <css|strict|ignore>
+                           How to handle whitespaces in HTML.
+                           Defaults to css.
+  --jsx-single-quote       Use single quotes in JSX.
+                           Defaults to false.
+  --object-wrap <preserve|collapse>
+                           How to wrap object literals.
+                           Defaults to preserve.
+  --parser <flow|babel|babel-flow|babel-ts|typescript|acorn|espree|meriyah|css|less|scss|json|json5|jsonc|json-stringify|graphql|markdown|mdx|vue|yaml|glimmer|html|angular|lwc|mjml>
+                           Which parser to use.
+  --print-width <int>      The line length where Prettier will try wrap.
+                           Defaults to 80.
+  --prose-wrap <always|never|preserve>
+                           How to wrap prose.
+                           Defaults to preserve.
+  --quote-props <as-needed|consistent|preserve>
+                           Change when properties in objects are quoted.
+                           Defaults to as-needed.
+  --no-semi                Do not print semicolons, except at the beginning of lines which may need them.
+  --single-attribute-per-line
+                           Enforce single attribute per line in HTML, Vue and JSX.
+                           Defaults to false.
+  --single-quote           Use single quotes instead of double quotes.
+                           Defaults to false.
+  --tab-width <int>        Number of spaces per indentation level.
+                           Defaults to 2.
+  --trailing-comma <all|es5|none>
+                           Print trailing commas wherever possible when multi-line.
+                           Defaults to all.
+  --use-tabs               Indent with tabs instead of spaces.
+                           Defaults to false.
+  --vue-indent-script-and-style
+                           Indent script and style tags in Vue files.
+                           Defaults to false.
+
+Config options:
+
+  --config <path>          Path to a Prettier configuration file (.prettierrc, package.json, prettier.config.js).
+  --no-config              Do not look for a configuration file.
+  --config-precedence <cli-override|file-override|prefer-file>
+                           Define in which order config files and CLI options should be evaluated.
+                           Defaults to cli-override.
+  --no-editorconfig        Don't take .editorconfig into account when parsing configuration.
+  --find-config-path <path>
+                           Find and print the path to a configuration file for the given input file.
+  --ignore-path <path>     Path to a file with patterns describing files to ignore.
+                           Multiple values are accepted.
+                           Defaults to [.gitignore, .prettierignore].
+  --plugin <path>          Add a plugin. Multiple plugins can be passed as separate `--plugin`s.
+                           Defaults to [].
+  --with-node-modules      Process files inside 'node_modules' directory.
+
+Editor options:
+
+  --cursor-offset <int>    Print (to stderr) where a cursor at the given position would move to after formatting.
+                           Defaults to -1.
+  --range-end <int>        Format code ending at a given character offset (exclusive).
+                           The range will extend forwards to the end of the selected statement.
+                           Defaults to Infinity.
+  --range-start <int>      Format code starting at a given character offset.
+                           The range will extend backwards to the start of the first line containing the selected statement.
+                           Defaults to 0.
+
+Other options:
+
+  --cache                  Only format changed files. Cannot use with --stdin-filepath.
+                           Defaults to false.
+  --cache-location <path>  Path to the cache file.
+  --cache-strategy <metadata|content>
+                           Strategy for the cache to use for detecting changed files.
+  --check-ignore-pragma    Check whether the file's first docblock comment contains '@noprettier' or '@noformat' to determine if it should be formatted.
+                           Defaults to false.
+  --no-color               Do not colorize error messages.
+  --no-error-on-unmatched-pattern
+                           Prevent errors when pattern is unmatched.
+  --file-info <path>       Extract the following info (as JSON) for a given file path. Reported fields:
+                           * ignored (boolean) - true if file path is filtered by --ignore-path
+                           * inferredParser (string | null) - name of parser inferred from file path
+  -h, --help <flag>        Show CLI usage, or details about the given flag.
+                           Example: --help write
+  -u, --ignore-unknown     Ignore unknown files.
+  --insert-pragma          Insert @format pragma into file's first docblock comment.
+                           Defaults to false.
+  --log-level <silent|error|warn|log|debug>
+                           What level of logs to report.
+                           Defaults to log.
+  --require-pragma         Require either '@prettier' or '@format' to be present in the file's first docblock comment in order for it to be formatted.
+                           Defaults to false.
+  --stdin-filepath <path>  Path to the file to pretend that stdin comes from.
+  --support-info           Print support information as JSON.
+  -v, --version            Print Prettier version.
+
+
+
+Exit code: 0
+
+==================== esbuild ====================
+
+Usage:
+  esbuild [options] [entry points]
+
+Documentation:
+  https://esbuild.github.io/
+
+Repository:
+  https://github.com/evanw/esbuild
+
+Simple options:
+  --bundle              Bundle all dependencies into the output files
+  --define:K=V          Substitute K with V while parsing
+  --external:M          Exclude module M from the bundle (can use * wildcards)
+  --format=...          Output format (iife | cjs | esm, no default when not
+                        bundling, otherwise default is iife when platform
+                        is browser and cjs when platform is node)
+  --loader:X=L          Use loader L to load file extension X, where L is
+                        one of: base64 | binary | copy | css | dataurl |
+                        empty | file | global-css | js | json | jsx |
+                        local-css | text | ts | tsx
+  --minify              Minify the output (sets all --minify-* flags)
+  --outdir=...          The output directory (for multiple entry points)
+  --outfile=...         The output file (for one entry point)
+  --packages=...        Set to "external" to avoid bundling any package
+  --platform=...        Platform target (browser | node | neutral,
+                        default browser)
+  --serve=...           Start a local HTTP server on this host:port for outputs
+  --sourcemap           Emit a source map
+  --splitting           Enable code splitting (currently only for esm)
+  --target=...          Environment target (e.g. es2017, chrome58, firefox57,
+                        safari11, edge16, node10, ie9, opera45, default esnext)
+  --watch               Watch mode: rebuild on file system changes (stops when
+                        stdin is closed, use "--watch=forever" to ignore stdin)
+
+Advanced options:
+  --abs-paths=...           Emit absolute instead of relative paths in these
+                            situations (code | log | metafile)
+  --allow-overwrite         Allow output files to overwrite input files
+  --analyze                 Print a report about the contents of the bundle
+                            (use "--analyze=verbose" for a detailed report)
+  --asset-names=...         Path template to use for "file" loader files
+                            (default "[name]-[hash]")
+  --banner:T=...            Text to be prepended to each output file of type T
+                            where T is one of: css | js
+  --certfile=...            Certificate for serving HTTPS (see also "--keyfile")
+  --charset=utf8            Do not escape UTF-8 code points
+  --chunk-names=...         Path template to use for code splitting chunks
+                            (default "[name]-[hash]")
+  --color=...               Force use of color terminal escapes (true | false)
+  --cors-origin=...         Allow cross-origin requests from this origin
+  --drop:...                Remove certain constructs (console | debugger)
+  --drop-labels=...         Remove labeled statements with these label names
+  --entry-names=...         Path template to use for entry point output paths
+                            (default "[dir]/[name]", can also use "[hash]")
+  --footer:T=...            Text to be appended to each output file of type T
+                            where T is one of: css | js
+  --global-name=...         The name of the global for the IIFE format
+  --ignore-annotations      Enable this to work with packages that have
+                            incorrect tree-shaking annotations
+  --inject:F                Import the file F into all input files and
+                            automatically replace matching globals with imports
+  --jsx-dev                 Use React's automatic runtime in development mode
+  --jsx-factory=...         What to use for JSX instead of React.createElement
+  --jsx-fragment=...        What to use for JSX instead of React.Fragment
+  --jsx-import-source=...   Override the package name for the automatic runtime
+                            (default "react")
+  --jsx-side-effects        Do not remove unused JSX expressions
+  --jsx=...                 Set to "automatic" to use React's automatic runtime
+                            or to "preserve" to disable transforming JSX to JS
+  --keep-names              Preserve "name" on functions and classes
+  --keyfile=...             Key for serving HTTPS (see also "--certfile")
+  --legal-comments=...      Where to place legal comments (none | inline |
+                            eof | linked | external, default eof when bundling
+                            and inline otherwise)
+  --line-limit=...          Lines longer than this will be wrap onto a new line
+  --log-level=...           Disable logging (verbose | debug | info | warning |
+                            error | silent, default info)
+  --log-limit=...           Maximum message count or 0 to disable (default 6)
+  --log-override:X=Y        Use log level Y for log messages with identifier X
+  --main-fields=...         Override the main file order in package.json
+                            (default "browser,module,main" when platform is
+                            browser and "main,module" when platform is node)
+  --mangle-cache=...        Save "mangle props" decisions to a JSON file
+  --mangle-props=...        Rename all properties matching a regular expression
+  --mangle-quoted=...       Enable renaming of quoted properties (true | false)
+  --metafile=...            Write metadata about the build to a JSON file
+                            (see also: https://esbuild.github.io/analyze/)
+  --minify-whitespace       Remove whitespace in output files
+  --minify-identifiers      Shorten identifiers in output files
+  --minify-syntax           Use equivalent but shorter syntax in output files
+  --out-extension:.js=.mjs  Use a custom output extension instead of ".js"
+  --outbase=...             The base path used to determine entry point output
+                            paths (for multiple entry points)
+  --preserve-symlinks       Disable symlink resolution for module lookup
+  --public-path=...         Set the base URL for the "file" loader
+  --pure:N                  Mark the name N as a pure function for tree shaking
+  --reserve-props=...       Do not mangle these properties
+  --resolve-extensions=...  A comma-separated list of implicit extensions
+                            (default ".tsx,.ts,.jsx,.js,.css,.json")
+  --serve-fallback=...      Serve this HTML page when the request doesn't match
+  --servedir=...            What to serve in addition to generated output files
+  --source-root=...         Sets the "sourceRoot" field in generated source maps
+  --sourcefile=...          Set the source file for the source map (for stdin)
+  --sourcemap=external      Do not link to the source map with a comment
+  --sourcemap=inline        Emit the source map with an inline data URL
+  --sources-content=false   Omit "sourcesContent" in generated source maps
+  --supported:F=...         Consider syntax F to be supported (true | false)
+  --tree-shaking=...        Force tree shaking on or off (false | true)
+  --tsconfig=...            Use this tsconfig.json file instead of other ones
+  --tsconfig-raw=...        Override all tsconfig.json files with this string
+  --version                 Print the current version (0.28.2) and exit
+  --watch-delay=...         Wait before watch mode rebuilds (in milliseconds)
+
+Examples:
+  # Produces dist/entry_point.js and dist/entry_point.js.map
+  esbuild --bundle entry_point.js --outdir=dist --minify --sourcemap
+
+  # Allow JSX syntax in .js files
+  esbuild --bundle entry_point.js --outfile=out.js --loader:.js=jsx
+
+  # Substitute the identifier RELEASE for the literal true
+  esbuild example.js --outfile=out.js --define:RELEASE=true
+
+  # Provide input via stdin, get output via stdout
+  esbuild --minify --loader=ts < input.ts > output.js
+
+  # Automatically rebuild when input files are changed
+  esbuild app.ts --bundle --watch
+
+  # Start a local HTTP server for everything in "www"
+  esbuild app.ts --bundle --servedir=www --outdir=www/js
+
+
+Exit code: 0
+
+==================== Lightning CSS ====================
+lightningcss 1.0.0-alpha.72
+Devon Govett <devongovett@gmail.com>
+A CSS parser, transformer, and minifier
+
+USAGE:
+    lightningcss.exe [OPTIONS] [INPUT_FILE]...
+
+ARGS:
+    <INPUT_FILE>...    Target CSS file (default: stdin)
+
+OPTIONS:
+        --browserslist
+            
+
+        --bundle
+            
+
+        --css-modules [<CSS_MODULES>]
+            Enable CSS modules in output. If no filename is provided, <output_file>.json will be
+            used. If no --output-file is specified, code and exports will be printed to stdout as
+            JSON
+
+        --css-modules-dashed-idents
+            
+
+        --css-modules-pattern <CSS_MODULES_PATTERN>
+            
+
+        --custom-media
+            Enable parsing custom media queries
+
+    -d, --output-dir <OUTPUT_DIR>
+            Destination directory to output into
+
+        --error-recovery
+            
+
+    -h, --help
+            Print help information
+
+    -m, --minify
+            Minify the output
+
+    -o, --output-file <OUTPUT_FILE>
+            Destination file for the output
+
+        --scroll-navigation-controls
+            Enable parsing scroll navigation controls.
+            https://drafts.csswg.org/css-overflow-5/#scroll-navigation
+
+        --sourcemap
+            Enable sourcemap, at <output_file>.map
+
+    -t, --targets <TARGETS>
+            
+
+    -V, --version
+            Print version information
+
+Exit code: 0
+
+==================== Terser ====================
+Usage: terser [options] [files...]
+
+Options:
+  -V, --version                            output the version number
+  -p, --parse <options>                    Specify parser options.
+  -c, --compress [options]                 Enable compressor/specify compressor options.
+  -m, --mangle [options]                   Mangle names/specify mangler options.
+  --mangle-props [options]                 Mangle properties/specify mangler options.
+  -f, --format [options]                   Format options.
+  -b, --beautify [options]                 Alias for --format.
+  -o, --output <file>                      Output file (default STDOUT).
+  --comments [filter]                      Preserve copyright comments in the output.
+  --config-file <file>                     Read minify() options from JSON file.
+  -d, --define <expr>[=value]              Global definitions.
+  --ecma <version>                         Specify ECMAScript release: 5, 2015, 2016 or 2017...
+  -e, --enclose [arg[,...][:value[,...]]]  Embed output in a big function with configurable arguments and values.
+  --ie8                                    Support non-standard Internet Explorer 8.
+  --keep-classnames                        Do not mangle/drop class names.
+  --keep-fnames                            Do not mangle/drop function names. Useful for code relying on Function.prototype.name.
+  --module                                 Input is an ES6 module
+  --name-cache <file>                      File to hold mangled name mappings.
+  --rename                                 Force symbol expansion.
+  --no-rename                              Disable symbol expansion.
+  --safari10                               Support non-standard Safari 10.
+  --source-map [options]                   Enable source map/specify source map options.
+  --timings                                Display operations run time on STDERR.
+  --toplevel                               Compress and/or mangle variables in toplevel scope.
+  --wrap <name>                            Embed everything as a function with “exports” corresponding to “name” globally.
+  -h, --help                               output usage information
+
+Exit code: 0
+
+==================== html-minifier-terser ====================
+Usage: html-minifier-terser [options] [files...]
+
+Options:
+  -V, --version                        output the version number
+  --case-sensitive                     Treat attributes in case sensitive manner
+                                       (useful for SVG; e.g. viewBox)
+  --collapse-boolean-attributes        Omit attribute values from boolean
+                                       attributes
+  --collapse-inline-tag-whitespace     Collapse white space around inline tag
+  --collapse-whitespace                Collapse white space that contributes to
+                                       text nodes in a document tree.
+  --conservative-collapse              Always collapse to 1 space (never remove
+                                       it entirely)
+  --continue-on-parse-error            Handle parse errors instead of aborting
+  --custom-attr-assign <value>         Arrays of regex'es that allow to support
+                                       custom attribute assign expressions (e.g.
+                                       '<div flex?="{{mode != cover}}"></div>')
+  --custom-attr-collapse <value>       Regex that specifies custom attribute to
+                                       strip newlines from (e.g. /ng-class/)
+  --custom-attr-surround <value>       Arrays of regex'es that allow to support
+                                       custom attribute surround expressions
+                                       (e.g. <input {{#if
+                                       value}}checked="checked"{{/if}}>)
+  --custom-event-attributes <value>    Arrays of regex'es that allow to support
+                                       custom event attributes for minifyJS
+                                       (e.g. ng-click)
+  --decode-entities                    Use direct Unicode characters whenever
+                                       possible
+  --no-html5                           Parse input according to HTML5
+                                       specifications
+  --ignore-custom-comments <value>     Array of regex'es that allow to ignore
+                                       certain comments, when matched
+  --ignore-custom-fragments <value>    Array of regex'es that allow to ignore
+                                       certain fragments, when matched (e.g.
+                                       <?php ... ?>, {{ ... }})
+  --no-include-auto-generated-tags     Insert tags generated by HTML parser
+  --keep-closing-slash                 Keep the trailing slash on singleton
+                                       elements
+  --max-line-length <value>            Max line length
+  --minify-css [value]                 Minify CSS in style elements and style
+                                       attributes (uses clean-css)
+  --minify-js [value]                  Minify Javascript in script elements and
+                                       on* attributes (uses terser)
+  --minify-urls [value]                Minify URLs in various attributes (uses
+                                       relateurl)
+  --no-newlines-before-tag-close       Never add a newline before a tag that
+                                       closes an element
+  --no-normalize-attribute-values      Trim and collapse white space in
+                                       attribute values
+  --preserve-line-breaks               Always collapse to 1 line break (never
+                                       remove it entirely) when whitespace
+                                       between tags include a line break.
+  --prevent-attributes-escaping        Prevents the escaping of the values of
+                                       attributes.
+  --process-conditional-comments       Process contents of conditional comments
+                                       through minifier
+  --process-scripts <value>            Array of strings corresponding to types
+                                       of script elements to process through
+                                       minifier (e.g. "text/ng-template",
+                                       "text/x-handlebars-template", etc.)
+  --quote-character <value>            Type of quote to use for attribute values
+                                       (' or ")
+  --remove-attribute-quotes            Remove quotes around attributes when
+                                       possible.
+  --remove-comments                    Strip HTML comments
+  --remove-empty-attributes            Remove all attributes with
+                                       whitespace-only values
+  --remove-empty-elements              Remove all elements with empty contents
+  --remove-optional-tags               Remove unrequired tags
+  --remove-redundant-attributes        Remove attributes when value matches
+                                       default.
+  --remove-script-type-attributes      Removes the following attributes from
+                                       script tags: text/javascript,
+                                       text/ecmascript, text/jscript,
+                                       application/javascript,
+                                       application/x-javascript,
+                                       application/ecmascript. Other type
+                                       attribute values are left intact
+  --remove-style-link-type-attributes  Remove type="text/css" from style and
+                                       link tags. Other type attribute values
+                                       are left intact.
+  --remove-tag-whitespace              Remove space between attributes whenever
+                                       possible
+  --sort-attributes                    Sort attributes by frequency
+  --sort-class-name                    Sort style classes by frequency
+  --trim-custom-fragments              Trim white space around
+                                       ignoreCustomFragments.
+  --use-short-doctype                  Replaces the doctype with the short
+                                       (HTML5) doctype
+  -o --output <file>                   Specify output file (if not specified
+                                       STDOUT will be used for output)
+  -c --config-file <file>              Use config file
+  --input-dir <dir>                    Specify an input directory
+  --output-dir <dir>                   Specify an output directory
+  --file-ext <text>                    Specify an extension to be read, ex: html
+  -h, --help                           display help for command
+
+Exit code: 0
